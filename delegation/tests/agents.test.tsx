@@ -56,3 +56,33 @@ test('a child spawned by a subagent is drawn under its parent, with its cost tie
   expect(alts[3]).toMatch(/^level 1, Review track 3: reviewer, haiku 5\.5 \(cost \$\)/)
   await desk.unmount()
 })
+
+test('pt-BR draws the same pane in Portuguese, and reads the route-work prompt line', { options: { language: 'pt-BR' } }, async ($, on) => {
+  on('command.register', () => ({ value: { command: 'agent-tree' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.every', () => ({ value: undefined }))
+  on('clock.now', () => ({ value: 1000 }))
+  let n = 0
+  on('agent.spawn', () => [{ agentId: 'lead0001', model: 'claude-opus-5-5' }, { agentId: 'impl0002', model: 'claude-sonnet-5-5' }][n++] ?? { agentId: 'x', model: 'claude-opus-5-5' })
+  const spawn = (x: { prompt: string; description: string; subagentType: string; parentAgentId?: string }) => $.agent.spawn(x as never)
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await spawn({ prompt: 'p', description: 'Lidera a faixa 3', subagentType: 'general-purpose' })
+  await spawn({
+    prompt: '[route-work] shape=implement model=sonnet effort=medium\n\nImplement it.',
+    description: 'Implementa a faixa 3',
+    subagentType: 'delegation:implementer',
+    parentAgentId: 'lead0001',
+  })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /rodando · 2/ }))?.text).toContain('rodando · 2')
+  expect((await ui.find({ type: 'Text', text: /shape implement/ }))?.text).toContain('effort medium')
+  await ui.unmount()
+
+  const desk = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const alts = (await desk.findAll({ type: 'Svg' })).map(s => String((s as { props?: { alt?: unknown } }).props?.alt ?? ''))
+  expect(alts[1]).toMatch(/^nível 1, Implementa a faixa 3: construtor, sonnet 5\.5 \(custo \$\$\)/)
+  await desk.unmount()
+})

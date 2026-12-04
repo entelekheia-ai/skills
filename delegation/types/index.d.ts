@@ -8,6 +8,8 @@ export type AgentRun = {
   family: string
   description: string
   model?: string
+  /** From the prompt's `[route-work] shape=…` line, when it has one. */
+  shape?: string
   effort?: string
   status: 'running' | 'done' | 'failed'
   startedAt: number

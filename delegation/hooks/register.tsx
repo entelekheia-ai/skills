@@ -5,7 +5,40 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { AgentRun } from '../types'
 
 const PANE = 'delegation-agents'
-const TITLE = 'Agents'
+// Every word the pane shows, by the `language` option of the plugin's userConfig.
+const STRINGS = {
+  en: {
+    title: 'Agents',
+    command: "Open the pane of this session's subagents: who spawned whom, on which model, at what cost",
+    running: 'running',
+    finished: 'finished',
+    empty: 'No subagents in this session yet.',
+    agents: 'agent(s)',
+    steps: 'steps',
+    level: 'level',
+    cost: 'cost',
+    families: {
+      reviewer: 'reviewer', builder: 'builder', reader: 'reader', runner: 'runner', lead: 'lead',
+      miner: 'miner', author: 'author', strategist: 'strategist', generic: 'generic',
+    } as Record<string, string>,
+  },
+  'pt-BR': {
+    title: 'Agentes',
+    command: 'Abre o painel dos subagentes da sessão: quem lançou quem, em qual modelo e a que custo',
+    running: 'rodando',
+    finished: 'terminados',
+    empty: 'Nenhum subagente nesta sessão ainda.',
+    agents: 'agente(s)',
+    steps: 'passos',
+    level: 'nível',
+    cost: 'custo',
+    families: {
+      reviewer: 'revisor', builder: 'construtor', reader: 'leitor', runner: 'executor', lead: 'líder',
+      miner: 'minerador', author: 'autor', strategist: 'estrategista', generic: 'genérico',
+    } as Record<string, string>,
+  },
+}
+let L = STRINGS.en
 const FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif"
 const INK = '#1F1E1D'
 const ROW_H = 58
@@ -51,17 +84,17 @@ let isAutoOpened = false
 
 // ── Families ────────────────────────────────────────────────────────────────
 
-type Family = { word: string; color: string }
+type Family = { color: string }
 const FAMILIES: Record<string, Family> = {
-  reviewer: { word: 'reviewer', color: '#6E8BD8' },
-  builder: { word: 'builder', color: '#E0913B' },
-  reader: { word: 'reader', color: '#4FA88A' },
-  runner: { word: 'runner', color: '#B07BD6' },
-  lead: { word: 'lead', color: '#D95C5C' },
-  miner: { word: 'miner', color: '#9C8559' },
-  author: { word: 'author', color: '#3E9FC9' },
-  strategist: { word: 'strategist', color: '#C9A53E' },
-  generic: { word: 'generic', color: '#9A9A96' },
+  reviewer: { color: '#6E8BD8' },
+  builder: { color: '#E0913B' },
+  reader: { color: '#4FA88A' },
+  runner: { color: '#B07BD6' },
+  lead: { color: '#D95C5C' },
+  miner: { color: '#9C8559' },
+  author: { color: '#3E9FC9' },
+  strategist: { color: '#C9A53E' },
+  generic: { color: '#9A9A96' },
 }
 
 // Exact names first, then a word in the name, so a new agent finds its family unedited.
@@ -92,7 +125,10 @@ export function familyOf(type: string): string {
   return 'generic'
 }
 
-const familyInfo = (fam: string): Family => FAMILIES[fam] ?? { word: 'generic', color: '#9A9A96' }
+const familyInfo = (fam: string): Family & { word: string } => ({
+  color: (FAMILIES[fam] ?? FAMILIES.generic)?.color ?? '#9A9A96',
+  word: L.families[fam] ?? L.families.generic ?? fam,
+})
 
 // ── Cost tier: 1 haiku-class … 4 fable-class; 0 when the model is unknown ────
 
@@ -278,7 +314,11 @@ const fmtTime = (ms: number) => {
 const modelName = (m?: string) => (m ? m.replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2') : '—')
 const elapsed = (a: AgentRun, at: number) => (a.endedAt ?? at) - a.startedAt
 
-const metaOf = (a: AgentRun) => [modelName(a.model), a.effort ? `effort ${a.effort}` : ''].filter(Boolean).join(' · ')
+// The line route-work asks every Agent prompt to open with: `[route-work] shape=<shape> model=<model> effort=<effort>`.
+const ROUTING = /\[(?:route-work|model-routing)\]\s+shape=(\S+)(?:\s+model=\S+)?(?:\s+effort=(\S+))?/
+
+const metaOf = (a: AgentRun) =>
+  [modelName(a.model), a.effort ? `effort ${a.effort}` : '', a.shape ? `shape ${a.shape}` : ''].filter(Boolean).join(' · ')
 const fmtCost = (n: number) => (n >= 1 ? `$${n.toFixed(2)}` : `$${n.toFixed(3)}`)
 const ctxPct = (a: AgentRun) => {
   const w = priceOf(a.model)?.context
@@ -289,7 +329,7 @@ const statsOf = (a: AgentRun, at: number) =>
     `ctx${ctxPct(a)} ${fmtTokens(a.contextTokens)}`,
     `${fmtTokens(a.tokens)} tokens`,
     priceOf(a.model) ? `≈${fmtCost(a.costUsd || 0)}` : '',
-    `${a.steps} steps`,
+    `${a.steps} ${L.steps}`,
     fmtTime(elapsed(a, at)),
   ]
     .filter(Boolean)
@@ -374,13 +414,14 @@ ${statusMark(W - 10, 15, a, fam.color)}
 
 async function openPane($: EngineInterface, focus = false) {
   await update($, now, () => Date.now())
-  await $.ui.open({ id: PANE, title: TITLE, closeOnEscape: true, ...(focus ? { focus: true } : {}) })
+  await $.ui.open({ id: PANE, title: L.title, closeOnEscape: true, ...(focus ? { focus: true } : {}) })
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  L = options.language === 'pt-BR' ? STRINGS['pt-BR'] : STRINGS.en
   on('session.start', async ($, e, next) => {
     const started = await next(e)
-    await $.command.register({ name: 'agent-tree', description: 'Open the pane of this session\'s subagents: who spawned whom, on which model, at what cost' })
+    await $.command.register({ name: 'agent-tree', description: L.command })
     // Ticks the running agents' clocks; quiet when nothing runs.
     $.clock.every(1000, () => {
       void (async () => {
@@ -401,28 +442,35 @@ export const register: Register = on => {
   on('agent.spawn', async ($, e, next) => {
     const started = await next(e)
     if (started.deny !== undefined) return started
-    const at = await $.clock.now()
-    const run: AgentRun = {
-      id: started.agentId ?? e.tool_use_id,
-      agentId: started.agentId,
-      parentAgentId: e.parentAgentId,
-      type: e.subagentType || 'general-purpose',
-      family: familyOf(e.subagentType || 'general-purpose'),
-      description: e.description,
-      model: started.model,
-      status: 'running',
-      startedAt: at,
-      contextTokens: 0,
-      tokens: 0,
-      steps: 0,
-      costUsd: 0,
+    // Drawing is a side effect: a failure here must never refuse or change the spawn.
+    const track = async () => {
+      const at = await $.clock.now()
+      const routing = e.prompt.match(ROUTING)
+      const run: AgentRun = {
+        id: started.agentId ?? e.tool_use_id,
+        agentId: started.agentId,
+        parentAgentId: e.parentAgentId,
+        type: e.subagentType || 'general-purpose',
+        family: familyOf(e.subagentType || 'general-purpose'),
+        description: e.description,
+        model: started.model,
+        shape: routing?.[1],
+        effort: routing?.[2],
+        status: 'running',
+        startedAt: at,
+        contextTokens: 0,
+        tokens: 0,
+        steps: 0,
+        costUsd: 0,
+      }
+      await update($, agents, list => [...list.filter(a => a.id !== run.id), run].slice(-100))
+      await update($, now, () => at)
+      if (!isAutoOpened) {
+        isAutoOpened = true
+        void openPane($)
+      }
     }
-    await update($, agents, list => [...list.filter(a => a.id !== run.id), run].slice(-100))
-    await update($, now, () => at)
-    if (!isAutoOpened) {
-      isAutoOpened = true
-      void openPane($)
-    }
+    await track().catch(() => undefined)
     return started
   })
 
@@ -472,7 +520,7 @@ export const register: Register = on => {
     const list = await read($, agents)
     const doneOpen = await read($, isDoneOpen)
     const at = Math.max(await read($, now), ...list.map(a => a.startedAt), 0)
-    // A tree stays under "running" while any agent in it runs; newest tree first, children in spawn order.
+    // A tree stays in the running section while any agent in it runs; newest tree first, children in spawn order.
     const { roots, kids } = childrenOf(list)
     const trees = roots.map(r => flatten(r, kids)).reverse()
     const running = trees.filter(isTreeRunning).flat()
@@ -484,15 +532,15 @@ export const register: Register = on => {
       <Button
         key="done"
         plain
-        label={`${doneOpen ? '▾' : '▸'} finished · ${finishedCount}`}
+        label={`${doneOpen ? '▾' : '▸'} ${L.finished} · ${finishedCount}`}
         onPress={() => void update($, isDoneOpen, v => !v)}
       />
     )
-    const empty = list.length === 0 && <Text dimColor>No subagents in this session yet.</Text>
+    const empty = list.length === 0 && <Text dimColor>{L.empty}</Text>
     const total = list.reduce((n, a) => n + (a.costUsd || 0), 0)
     const totals = list.length > 0 && (
       <Text dimColor>
-        {list.length} agent(s) · {fmtTokens(list.reduce((n, a) => n + a.tokens, 0))} tokens{total > 0 ? ` · ≈${fmtCost(total)}` : ''}
+        {list.length} {L.agents} · {fmtTokens(list.reduce((n, a) => n + a.tokens, 0))} tokens{total > 0 ? ` · ≈${fmtCost(total)}` : ''}
       </Text>
     )
 
@@ -505,7 +553,7 @@ export const register: Register = on => {
           <Svg
             key={a.id}
             source={rowSvg(W, a, at, n)}
-            alt={`${n.depth > 0 ? `level ${n.depth}, ` : ''}${a.description}: ${familyInfo(a.family).word}, ${modelName(a.model)}${BADGE[tierOf(a.model)].text ? ` (cost ${BADGE[tierOf(a.model)].text.split(' ')[0]})` : ''}, ${a.status}`}
+            alt={`${n.depth > 0 ? `${L.level} ${n.depth}, ` : ''}${a.description}: ${familyInfo(a.family).word}, ${modelName(a.model)}${BADGE[tierOf(a.model)].text ? ` (${L.cost} ${BADGE[tierOf(a.model)].text.split(' ')[0]})` : ''}, ${a.status}`}
             width={W}
             height={ROW_H}
           />
@@ -515,7 +563,7 @@ export const register: Register = on => {
         <Box flexDirection="column">
           {empty}
           {totals}
-          {runningCount > 0 && <Text dimColor>running · {runningCount}</Text>}
+          {runningCount > 0 && <Text dimColor>{L.running} · {runningCount}</Text>}
           {running.map(svgRow)}
           {finished.length > 0 && toggleDone}
           {doneOpen && finished.map(svgRow)}
@@ -561,7 +609,7 @@ export const register: Register = on => {
       <Box flexDirection="column">
         {empty}
         {totals}
-        {runningCount > 0 && <Text dimColor>running · {runningCount}</Text>}
+        {runningCount > 0 && <Text dimColor>{L.running} · {runningCount}</Text>}
         {running.map(textRow)}
         {finished.length > 0 && toggleDone}
         {doneOpen && finished.map(textRow)}

@@ -44,9 +44,11 @@ subagent, and the `agent-tree` command opens it again.
 | Who works | One pixel figure per family, picked from the agent's name: a reviewer with a magnifier, a builder with a hammer, a reader with a clipboard, a runner blindfolded, a lead with a flag, a miner with a pickaxe, an author with paper and pen, a strategist with a map. An agent with a new name finds its family without an edit. |
 | Who spawned whom | A subagent spawned by another subagent sits indented under it, as a tree. A tree stays under **running** while any agent in it runs. |
 | What it costs | The finish of the figure and a badge follow the model's output price: matte and `$` for the cheapest tier, a sheen and two antenna dots for `$$$`, a gold outline with sparkles for `$$$$`. Each row adds the model that actually ran, its effort, the context in use, tokens, an estimated cost, steps and time. |
+| What it was sent to do | When the prompt opens with the line `/delegation:route-work` asks for, `[route-work] shape=<shape> model=<model> effort=<effort>`, the row shows that shape and effort. |
 
-The prices are list prices kept in the mod itself; a model missing from that table shows no cost, and
-its tier falls back to its name. On the desktop app and VS Code the rows are drawn; in the terminal the
+The pane speaks English or Brazilian Portuguese: set the plugin's `language` option to `en` (the default)
+or `pt-BR` in the config menu. The prices are list prices kept in the mod itself; a model missing from
+that table shows no cost, and its tier falls back to its name. On the desktop app and VS Code the rows are drawn; in the terminal the
 same rows are text. Animation stops when the system asks for reduced motion. Drawing needs a Claude Code
 release with mods; on an older one the skills, agents and hook above work as before.
 
