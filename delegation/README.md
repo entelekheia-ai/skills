@@ -4,7 +4,8 @@
 picks between the main loop, one subagent and a Workflow fan-out, routes to a model and effort tuned to
 the work, carries a piece of work across a phase boundary (worktree, dispatch, verify, commit, review,
 follow-up), and gives an implementer or reviewer subagent the task-file contract it needs to work from a
-spec instead of a fresh brief each time.
+spec instead of a fresh brief each time. While they work, a pane beside the chat shows each subagent, who
+spawned it, the model it runs on and what it costs.
 
 ## Skills
 
@@ -49,14 +50,17 @@ subagent, and the `agent-tree` command opens it again.
 
 The pane speaks English or Brazilian Portuguese: set the plugin's `language` option to `en` (the default)
 or `pt-BR` in the config menu. The prices are list prices kept in the mod itself; a model missing from
-that table shows no cost, and its tier falls back to its name. On the desktop app and VS Code the rows are drawn; in the terminal the
-same rows are text. Animation stops when the system asks for reduced motion. Drawing needs a Claude Code
-release with mods; on an older one the skills, agents and hook above work as before.
+that table shows no cost, and its tier falls back to its name. On the desktop app and VS Code the rows
+are drawn; in the terminal the same rows are text. Animation stops when the system asks for reduced
+motion.
 
 ## Requirements
 
 `node` on `PATH` (the hook that enforces the read-only guard runs on it; without it, a call from a
 read-only agent is refused rather than let through unchecked).
+
+The pane needs a Claude Code release with mods; on an older one the skills, agents and hook work as
+before, and nothing is drawn.
 
 ## Install
 
