@@ -12,5 +12,14 @@
     "delegation",
     "model-routing",
     "workflow"
-  ]
+  ],
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Agents pane language",
+      "description": "The language of the pane that draws this session's subagents.",
+      "default": "en",
+      "options": ["en", "pt-BR"]
+    }
+  }
 }
