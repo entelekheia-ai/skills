@@ -1,5 +1,17 @@
 # delegation
 
+## 0.4.0
+
+### Minor Changes
+
+- 1d11635: Draw the session's subagents in the interface: a pane, opened at the first subagent or by the `agent-tree` command, with one pixel figure per agent family, children indented under the agent that spawned them, and a finish and badge per model cost tier, plus model, effort, context, tokens, estimated cost, steps and time on each row. The shape and effort of a prompt's `[route-work]` line show on its row; an agent running on another model line than that line asked for is flagged on its row and, while it runs, in a band above the prompt. A `language` option draws the pane in English or Brazilian Portuguese.
+
+### Patch Changes
+
+- 1b3b668: `audit-delegations`: `agent-runs.mjs` no longer records whether a dispatch asked for `run_in_background`, a parameter the Agent tool no longer offers.
+- b36197d: Draw a generic subagent (`general-purpose`, an unknown name) that spawns subagents of its own as a lead, with the flag, instead of a plain figure. Show the Agents pane in the README with a recording of a staged session, name it in the opening and the catalog, move its Claude Code requirement under Requirements, and credit the avatars' inspiration, `savvy-progress` by JohnnyVizz.
+- 43bc2f1: `route-work`: the lineup facts move from Fable 5.1 to Fable 5.2 — effort keeps the cache on it, it defaults to `medium` in Claude Code and `high` on the Claude API, and the rule against routing a subagent above `opus` now states its reason as cost (Fable 5.2 at twice Opus 5.5 per token).
+
 ## 0.3.0
 
 ### Minor Changes
