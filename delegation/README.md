@@ -34,6 +34,22 @@ read-only subcommands (no `add`, `commit`, `checkout`, `reset` and their kin); `
 `blind-run` and `implementer` write files where their own brief says. The hook acts only when the call
 comes from one of this plugin's agents and otherwise steps aside immediately.
 
+## Interface
+
+A mod draws the session's subagents in the Claude Code interface. It opens a pane by itself at the first
+subagent, and the `agent-tree` command opens it again.
+
+| What | How it shows |
+|---|---|
+| Who works | One pixel figure per family, picked from the agent's name: a reviewer with a magnifier, a builder with a hammer, a reader with a clipboard, a runner blindfolded, a lead with a flag, a miner with a pickaxe, an author with paper and pen, a strategist with a map. An agent with a new name finds its family without an edit. |
+| Who spawned whom | A subagent spawned by another subagent sits indented under it, as a tree. A tree stays under **running** while any agent in it runs. |
+| What it costs | The finish of the figure and a badge follow the model's output price: matte and `$` for the cheapest tier, a sheen and two antenna dots for `$$$`, a gold outline with sparkles for `$$$$`. Each row adds the model that actually ran, its effort, the context in use, tokens, an estimated cost, steps and time. |
+
+The prices are list prices kept in the mod itself; a model missing from that table shows no cost, and
+its tier falls back to its name. On the desktop app and VS Code the rows are drawn; in the terminal the
+same rows are text. Animation stops when the system asks for reduced motion. Drawing needs a Claude Code
+release with mods; on an older one the skills, agents and hook above work as before.
+
 ## Requirements
 
 `node` on `PATH` (the hook that enforces the read-only guard runs on it; without it, a call from a
