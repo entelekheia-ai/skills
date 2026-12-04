@@ -17,6 +17,11 @@ const STRINGS = {
     steps: 'steps',
     level: 'level',
     cost: 'cost',
+    asked: 'asked',
+    mismatches: 'model mismatch(es)',
+    runsOn: 'runs on',
+    show: 'Agents',
+    hide: 'Hide',
     families: {
       reviewer: 'reviewer', builder: 'builder', reader: 'reader', runner: 'runner', lead: 'lead',
       miner: 'miner', author: 'author', strategist: 'strategist', generic: 'generic',
@@ -32,6 +37,11 @@ const STRINGS = {
     steps: 'passos',
     level: 'nível',
     cost: 'custo',
+    asked: 'pediu',
+    mismatches: 'divergência(s) de modelo',
+    runsOn: 'rodando no',
+    show: 'Agentes',
+    hide: 'Ocultar',
     families: {
       reviewer: 'revisor', builder: 'construtor', reader: 'leitor', runner: 'executor', lead: 'líder',
       miner: 'minerador', author: 'autor', strategist: 'estrategista', generic: 'genérico',
@@ -46,6 +56,8 @@ const ROW_H = 58
 const agents = atom({ plugin: 'delegation', key: 'agents' } as const, [] as AgentRun[], { shape: 'agents-1' })
 const now = atom({ plugin: 'delegation', key: 'now' } as const, 0, { shape: 'now-1' })
 const isDoneOpen = atom({ plugin: 'delegation', key: 'isDoneOpen' } as const, true, { shape: 'done-1' })
+// Agents whose mismatch band the person hid; a new mismatch shows the band again.
+const hidden = atom({ plugin: 'delegation', key: 'hidden' } as const, [] as string[], { shape: 'hidden-1' })
 
 // List prices in USD per million tokens, and the context window, of the models a subagent can run on.
 // A model missing here shows no cost, and its cost tier falls back to its name. The same prices appear in
@@ -315,7 +327,20 @@ const modelName = (m?: string) => (m ? m.replace(/^claude-/, '').replace(/-(\d+)
 const elapsed = (a: AgentRun, at: number) => (a.endedAt ?? at) - a.startedAt
 
 // The line route-work asks every Agent prompt to open with: `[route-work] shape=<shape> model=<model> effort=<effort>`.
-const ROUTING = /\[(?:route-work|model-routing)\]\s+shape=(\S+)(?:\s+model=\S+)?(?:\s+effort=(\S+))?/
+const ROUTING = /\[(?:route-work|model-routing)\]\s+shape=(\S+)(?:\s+model=(\S+))?(?:\s+effort=(\S+))?/
+
+// The model line a name belongs to; the header may say `haiku` and the run report `claude-haiku-5-5`.
+const LINES = ['haiku', 'sonnet', 'opus', 'fable', 'mythos']
+const lineOf = (model?: string) => LINES.find(l => (model ?? '').toLowerCase().includes(l))
+
+// The model the prompt asked for, when the run went to another line: a delegation routed to Haiku that
+// ran on the session's Opus. Undefined while either side is unknown.
+export function mismatchOf(a: AgentRun): string | undefined {
+  const asked = lineOf(a.askedModel)
+  const ran = lineOf(a.model)
+  return asked && ran && asked !== ran ? asked : undefined
+}
+const WARN = '#D9772B'
 
 const metaOf = (a: AgentRun) =>
   [modelName(a.model), a.effort ? `effort ${a.effort}` : '', a.shape ? `shape ${a.shape}` : ''].filter(Boolean).join(' · ')
@@ -399,12 +424,14 @@ const rowSvg = (W: number, a: AgentRun, at: number, n?: Node): string => {
   const textW = W - textX - 22
   const kind = a.type.split(':').pop() ?? a.type
   const badge = BADGE[tierOf(a.model)]
+  const asked = mismatchOf(a)
+  const warn = asked ? `⚠ ${L.asked} ${asked}` : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${ROW_H}" viewBox="0 0 ${W} ${ROW_H}">${PANE_CSS}${FIG_CSS}<style>.tree{stroke:#b5b4b0}@media (prefers-color-scheme: dark){.tree{stroke:#55554f}}</style>
 ${n ? connectorSvg(n) : ''}
 ${figure(4 + dx, 10, a.family, a.status === 'running', tierOf(a.model))}
 <text class="t" x="${textX}" y="17" font-family="${FONT}" font-size="13" font-weight="600">${xml(fit(a.description || kind, 13, textW))}</text>
 <text x="${textX}" y="33" font-family="${FONT}" font-size="11"><tspan fill="${fam.color}">${xml(fam.word)}</tspan>${badge.text ? `<tspan fill="${badge.color}" font-weight="700">  ${xml(badge.text)}</tspan>` : ''}<tspan class="s">  ${xml(fit(`${kind} · ${metaOf(a)}`, 11, textW - textWidth(fam.word, 11) - (badge.text ? textWidth(badge.text, 11) + 10 : 0) - 8))}</tspan></text>
-<text class="s" x="${textX}" y="48" font-family="${FONT}" font-size="11" font-variant-numeric="tabular-nums">${xml(fit(statsOf(a, at), 11, textW))}</text>
+<text class="s" x="${textX}" y="48" font-family="${FONT}" font-size="11" font-variant-numeric="tabular-nums">${warn ? `<tspan fill="${WARN}" font-weight="700">${xml(warn)}</tspan>  ` : ''}${xml(fit(statsOf(a, at), 11, textW - (warn ? textWidth(warn, 11) + 10 : 0)))}</text>
 ${statusMark(W - 10, 15, a, fam.color)}
 <line class="ln" x1="${dx}" y1="${ROW_H - 0.5}" x2="${W}" y2="${ROW_H - 0.5}"/>
 </svg>`
@@ -455,7 +482,8 @@ export const register: Register = (on, options) => {
         description: e.description,
         model: started.model,
         shape: routing?.[1],
-        effort: routing?.[2],
+        askedModel: routing?.[2],
+        effort: routing?.[3],
         status: 'running',
         startedAt: at,
         contextTokens: 0,
@@ -514,6 +542,31 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+
+  // A band above the prompt, only while a running agent is on another model line than it was asked for:
+  // the moment to stop it, before the cost lands. Nothing is drawn otherwise.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const hide = await read($, hidden)
+    const off = (await read($, agents)).filter(a => a.status === 'running' && mismatchOf(a) && !hide.includes(a.id))
+    const first = off[0]
+    if (e.props.hasSurvey || !first) return next(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
+    const more = off.length > 1 ? ` (+${off.length - 1})` : ''
+    return (
+      <Box flexDirection="row" columnGap={1}>
+        <Text color={WARN} bold>
+          ⚠
+        </Text>
+        <Text wrap="truncate-end">
+          {first.description || first.type}: {L.asked} {mismatchOf(first)}, {L.runsOn} {modelName(first.model)}
+          {more}
+        </Text>
+        <Button key="show" label={L.show} onPress={() => void openPane($, true)} />
+        <Button key="hide" label={L.hide} onPress={() => void update($, hidden, h => [...h, ...off.map(a => a.id)].slice(-200))} />
+      </Box>
+    )
+  })
+
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
     const { Box, Text, Button } = ui
@@ -538,9 +591,11 @@ export const register: Register = (on, options) => {
     )
     const empty = list.length === 0 && <Text dimColor>{L.empty}</Text>
     const total = list.reduce((n, a) => n + (a.costUsd || 0), 0)
+    const diverging = list.filter(a => mismatchOf(a)).length
     const totals = list.length > 0 && (
       <Text dimColor>
         {list.length} {L.agents} · {fmtTokens(list.reduce((n, a) => n + a.tokens, 0))} tokens{total > 0 ? ` · ≈${fmtCost(total)}` : ''}
+        {diverging > 0 ? <Text color={WARN} bold>{` · ⚠ ${diverging} ${L.mismatches}`}</Text> : null}
       </Text>
     )
 
@@ -553,7 +608,7 @@ export const register: Register = (on, options) => {
           <Svg
             key={a.id}
             source={rowSvg(W, a, at, n)}
-            alt={`${n.depth > 0 ? `${L.level} ${n.depth}, ` : ''}${a.description}: ${familyInfo(a.family).word}, ${modelName(a.model)}${BADGE[tierOf(a.model)].text ? ` (${L.cost} ${BADGE[tierOf(a.model)].text.split(' ')[0]})` : ''}, ${a.status}`}
+            alt={`${n.depth > 0 ? `${L.level} ${n.depth}, ` : ''}${a.description}: ${familyInfo(a.family).word}, ${modelName(a.model)}${BADGE[tierOf(a.model)].text ? ` (${L.cost} ${BADGE[tierOf(a.model)].text.split(' ')[0]})` : ''}${mismatchOf(a) ? `, ⚠ ${L.asked} ${mismatchOf(a)}` : ''}, ${a.status}`}
             width={W}
             height={ROW_H}
           />
@@ -601,7 +656,11 @@ export const register: Register = (on, options) => {
             ) : null}{' '}
             · {a.type.split(':').pop()} · {metaOf(a)}
           </Text>
-          <Text dimColor wrap="truncate-end">{branch(n, false)}{statsOf(a, at)}</Text>
+          <Text dimColor wrap="truncate-end">
+            {branch(n, false)}
+            {mismatchOf(a) ? <Text color={WARN} bold>{`⚠ ${L.asked} ${mismatchOf(a)} · `}</Text> : null}
+            {statsOf(a, at)}
+          </Text>
         </Box>
       )
     }

@@ -57,6 +57,63 @@ test('a child spawned by a subagent is drawn under its parent, with its cost tie
   await desk.unmount()
 })
 
+test('a run on another model line than its route-work line asked for is flagged', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'agent-tree' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.every', () => ({ value: undefined }))
+  on('clock.now', () => ({ value: 1000 }))
+  // Asked for Haiku, ran on Opus (the session's model); asked for Sonnet, ran on Sonnet 5.5; no line at all.
+  const runs = [
+    { agentId: 'scou0001', model: 'claude-opus-5-5' },
+    { agentId: 'impl0002', model: 'claude-sonnet-5-5' },
+    { agentId: 'gene0003', model: 'claude-opus-5-5' },
+  ]
+  let n = 0
+  on('agent.spawn', () => runs[n++] ?? { agentId: 'x', model: 'claude-opus-5-5' })
+  const spawn = (x: { prompt: string; description: string; subagentType: string }) => $.agent.spawn(x as never)
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await spawn({ prompt: '[route-work] shape=locate model=haiku\n\nFind it.', description: 'Find the parser', subagentType: 'Explore' })
+  await spawn({ prompt: '[route-work] shape=implement model=sonnet effort=medium\n\nDo it.', description: 'Implement it', subagentType: 'delegation:implementer' })
+  await spawn({ prompt: 'No routing line here.', description: 'Something else', subagentType: 'general-purpose' })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /⚠ 1 model mismatch/ }))?.text).toContain('⚠ 1 model mismatch')
+  expect((await ui.find({ type: 'Text', text: /^⚠ asked haiku · $/ }))?.text).toBe('⚠ asked haiku · ')
+  await ui.unmount()
+
+  const desk = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const alts = (await desk.findAll({ type: 'Svg' })).map(s => String((s as { props?: { alt?: unknown } }).props?.alt ?? ''))
+  expect(alts.filter(t => t.includes('⚠'))).toEqual([expect.stringMatching(/^Find the parser: reader, opus 5\.5 \(cost \$\$\$\), ⚠ asked haiku, running$/)])
+  await desk.unmount()
+})
+
+test('a band above the prompt warns of a running mismatch until hidden', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'agent-tree' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.every', () => ({ value: undefined }))
+  on('clock.now', () => ({ value: 1000 }))
+  let n = 0
+  on('agent.spawn', () => [{ agentId: 'ok000001', model: 'claude-sonnet-5-5' }, { agentId: 'off00002', model: 'claude-fable-5-2' }][n++] ?? { agentId: 'x', model: 'claude-opus-5-5' })
+  const spawn = (x: { prompt: string; description: string; subagentType: string }) => $.agent.spawn(x as never)
+  const BAND = { plugin: 'delegation', component: 'AbovePrompt', props: {} } as const
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await spawn({ prompt: '[route-work] shape=implement model=sonnet\n\nDo it.', description: 'Implement it', subagentType: 'delegation:implementer' })
+  let band = await $.ui.mount({ ...BAND, surface: 'terminal' } as never)
+  expect(await band.find({ type: 'Text', text: /asked/ })).toBeFalsy()
+  await band.unmount()
+
+  await spawn({ prompt: '[route-work] shape=locate model=haiku\n\nFind it.', description: 'Find the parser', subagentType: 'Explore' })
+  band = await $.ui.mount({ ...BAND, surface: 'terminal' } as never)
+  expect((await band.find({ type: 'Text', text: /asked haiku/ }))?.text).toBe('Find the parser: asked haiku, runs on fable 5.2')
+  await band.press({ key: 'hide' } as never)
+  expect(await band.find({ type: 'Text', text: /asked/ })).toBeFalsy()
+  await band.unmount()
+})
+
 test('pt-BR draws the same pane in Portuguese, and reads the route-work prompt line', { options: { language: 'pt-BR' } }, async ($, on) => {
   on('command.register', () => ({ value: { command: 'agent-tree' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))

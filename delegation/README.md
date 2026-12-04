@@ -45,6 +45,7 @@ subagent, and the `agent-tree` command opens it again.
 | Who spawned whom | A subagent spawned by another subagent sits indented under it, as a tree. A tree stays under **running** while any agent in it runs. |
 | What it costs | The finish of the figure and a badge follow the model's output price: matte and `$` for the cheapest tier, a sheen and two antenna dots for `$$$`, a gold outline with sparkles for `$$$$`. Each row adds the model that actually ran, its effort, the context in use, tokens, an estimated cost, steps and time. |
 | What it was sent to do | When the prompt opens with the line `/delegation:route-work` asks for, `[route-work] shape=<shape> model=<model> effort=<effort>`, the row shows that shape and effort. |
+| A run on the wrong model | When that line asked for one model line (`haiku`, say) and the agent runs on another (an Opus inherited from the session), the row reads **⚠ asked haiku** and the totals count the mismatches. While such an agent runs, a band above the prompt names it, with **Agents** to open the pane and **Hide** to dismiss it; it shows nothing otherwise. |
 
 The pane speaks English or Brazilian Portuguese: set the plugin's `language` option to `en` (the default)
 or `pt-BR` in the config menu. The prices are list prices kept in the mod itself; a model missing from

@@ -10,6 +10,8 @@ export type AgentRun = {
   model?: string
   /** From the prompt's `[route-work] shape=…` line, when it has one. */
   shape?: string
+  /** The model that line asked for, compared with `model` to flag a run on another line. */
+  askedModel?: string
   effort?: string
   status: 'running' | 'done' | 'failed'
   startedAt: number
@@ -22,6 +24,6 @@ export type AgentRun = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'delegation': { agents: Shaped<AgentRun[]>; now: Shaped<number>; isDoneOpen: Shaped<boolean> }
+    'delegation': { agents: Shaped<AgentRun[]>; now: Shaped<number>; isDoneOpen: Shaped<boolean>; hidden: Shaped<string[]> }
   }
 }
