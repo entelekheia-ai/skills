@@ -7,6 +7,11 @@ follow-up), and gives an implementer or reviewer subagent the task-file contract
 spec instead of a fresh brief each time. While they work, a pane beside the chat shows each subagent, who
 spawned it, the model it runs on and what it costs.
 
+<p align="center">
+  <img src="../assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a staged session: a general-purpose lead with an implementer nested under it and an Explore nested under that, flagged in orange because its route-work line asked for Haiku and it runs on Opus; a fact sheet on Fable drawn in gold with $$$$; finished agents dimmed with a check mark.">
+</p>
+<p align="center"><sub>A staged session with sample data, drawn by the mod's own code. See <a href="#interface">Interface</a>.</sub></p>
+
 ## Skills
 
 | Command | Fires when |
@@ -67,3 +72,10 @@ before, and nothing is drawn.
 ```sh
 claude plugin install delegation@entelekheia
 ```
+
+## Credits
+
+The pixel avatars of the Agents pane are inspired by the animated subagent figures of
+[`savvy-progress`](https://github.com/JohnnyVizz/claude-kit/tree/main/plugins/savvy-progress), by
+[JohnnyVizz](https://github.com/JohnnyVizz), in [claude-kit](https://github.com/JohnnyVizz/claude-kit)
+(MIT). The figures, families, tree and cost tiers here are drawn anew.
