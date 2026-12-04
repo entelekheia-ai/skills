@@ -5,7 +5,7 @@
     "url": "https://github.com/daniloborges"
   },
   "metadata": {
-    "description": "Entelékheia skills — small Claude Code plugins for delegation routing, unattended plan runs, publishing your own skills, npm release channels and machine upkeep, plus vibe-ops for repository governance.",
+    "description": "Entelékheia skills — small Claude Code plugins for delegation routing, unattended plan runs, publishing your own skills, npm release channels and machine upkeep, plus vibe-ops for repository governance and explosive-sandbox for running untrusted code.",
     "version": "0.1.0"
   },
   "plugins": [
@@ -66,6 +66,22 @@
         "rfc",
         "plan",
         "agents-md"
+      ]
+    },
+    {
+      "name": "explosive-sandbox",
+      "source": {
+        "source": "github",
+        "repo": "entelekheia-ai/explosive-sandbox"
+      },
+      "description": "Run untrusted code in a disposable, memory-capped sandbox on macOS (Apple container or App Sandbox) and get back a typed verdict of how it ended and what the sandbox actually enforced.",
+      "category": "security",
+      "keywords": [
+        "sandbox",
+        "security",
+        "memory-limit",
+        "macos",
+        "mcp"
       ]
     },
     {
