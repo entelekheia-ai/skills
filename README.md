@@ -5,6 +5,11 @@ installable on its own.** Each plugin serves one job: routing delegated work, ca
 sessions, publishing your own skills, keeping a development machine working, or shipping an npm package on
 a release-channel policy.
 
+<p align="center">
+  <img src="assets/delegation-agents-pane.gif" width="522" alt="The delegation plugin's Agents pane during a staged session: subagents drawn as pixel figures, nested under the agent that spawned them, with their model, cost tier and a warning on one that runs on another model than it was asked for.">
+</p>
+<p align="center"><sub>The <a href="delegation/README.md#interface"><code>delegation</code> pane</a>, in a staged session with sample data.</sub></p>
+
 | Plugin | What it gives you |
 |---|---|
 | `delegation` | Decide where delegated work runs — the main loop, one subagent or a Workflow — and which model and effort run it, from a routing table you tune to your own sessions; carry delegated work across a phase boundary with `hand-off`, and hand an implementer or reviewer subagent a task file with `work-a-task`; turn the delegations your sessions keep briefing from scratch into subagents with `audit-delegations`; the `plan-scout`, `blind-run`, `reviewer`, `implementer`, `fact-sheet` and `miner` agents, kept read-only by a hook that runs on every Bash, Edit and Write call and acts only inside them; and a pane that draws each subagent at work, nested under the one that spawned it, with its model and cost |
