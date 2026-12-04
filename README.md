@@ -18,6 +18,7 @@ a release-channel policy.
 | `machine` | Keep a development machine working: exclude regenerable development caches from Time Machine and thin the snapshots that pin them, on macOS; restore the VS Code agents panel when its model picker comes up empty after an update |
 | `release` | Release channels for npm packages: adopt a stable and beta channel policy with `release-channels-adopt`, promote beta to stable with `release-promote`, and take a never-published repository to publishing itself from CI through npm trusted publishing with `release-first-publish` |
 | `vibe-ops` | Full repository governance: born-organized repos, AGENTS.md, ADRs, RFCs, plans and tasks from one source of truth ([its own repository](https://github.com/entelekheia-ai/vibe-ops)) |
+| `explosive-sandbox` | Run untrusted code in a disposable, memory-capped sandbox on macOS and get back a typed verdict of how it ended — `oom`, `timeout`, `disk_limit`, `refused` and the rest — with what the sandbox actually enforced; an MCP server plus a `setup` command, downloading a signed, notarized release ([its own repository](https://github.com/entelekheia-ai/explosive-sandbox)) |
 
 ## Install
 
