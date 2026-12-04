@@ -4,7 +4,13 @@
 picks between the main loop, one subagent and a Workflow fan-out, routes to a model and effort tuned to
 the work, carries a piece of work across a phase boundary (worktree, dispatch, verify, commit, review,
 follow-up), and gives an implementer or reviewer subagent the task-file contract it needs to work from a
-spec instead of a fresh brief each time.
+spec instead of a fresh brief each time. While they work, a pane beside the chat shows each subagent, who
+spawned it, the model it runs on and what it costs.
+
+<p align="center">
+  <img src="../assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a staged session: a general-purpose lead with an implementer nested under it and an Explore nested under that, flagged in orange because its route-work line asked for Haiku and it runs on Opus; a fact sheet on Fable drawn in gold with $$$$; finished agents dimmed with a check mark.">
+</p>
+<p align="center"><sub>A staged session with sample data, drawn by the mod's own code. See <a href="#interface">Interface</a>.</sub></p>
 
 ## Skills
 
@@ -41,7 +47,7 @@ subagent, and the `agent-tree` command opens it again.
 
 | What | How it shows |
 |---|---|
-| Who works | One pixel figure per family, picked from the agent's name: a reviewer with a magnifier, a builder with a hammer, a reader with a clipboard, a runner blindfolded, a lead with a flag, a miner with a pickaxe, an author with paper and pen, a strategist with a map. An agent with a new name finds its family without an edit. |
+| Who works | One pixel figure per family, picked from the agent's name: a reviewer with a magnifier, a builder with a hammer, a reader with a clipboard, a runner blindfolded, a lead with a flag, a miner with a pickaxe, an author with paper and pen, a strategist with a map. An agent with a new name finds its family without an edit, and a generic one that spawns subagents of its own is drawn as a lead. |
 | Who spawned whom | A subagent spawned by another subagent sits indented under it, as a tree. A tree stays under **running** while any agent in it runs. |
 | What it costs | The finish of the figure and a badge follow the model's output price: matte and `$` for the cheapest tier, a sheen and two antenna dots for `$$$`, a gold outline with sparkles for `$$$$`. Each row adds the model that actually ran, its effort, the context in use, tokens, an estimated cost, steps and time. |
 | What it was sent to do | When the prompt opens with the line `/delegation:route-work` asks for, `[route-work] shape=<shape> model=<model> effort=<effort>`, the row shows that shape and effort. |
@@ -49,17 +55,27 @@ subagent, and the `agent-tree` command opens it again.
 
 The pane speaks English or Brazilian Portuguese: set the plugin's `language` option to `en` (the default)
 or `pt-BR` in the config menu. The prices are list prices kept in the mod itself; a model missing from
-that table shows no cost, and its tier falls back to its name. On the desktop app and VS Code the rows are drawn; in the terminal the
-same rows are text. Animation stops when the system asks for reduced motion. Drawing needs a Claude Code
-release with mods; on an older one the skills, agents and hook above work as before.
+that table shows no cost, and its tier falls back to its name. On the desktop app and VS Code the rows
+are drawn; in the terminal the same rows are text. Animation stops when the system asks for reduced
+motion.
 
 ## Requirements
 
 `node` on `PATH` (the hook that enforces the read-only guard runs on it; without it, a call from a
 read-only agent is refused rather than let through unchecked).
 
+The pane needs a Claude Code release with mods; on an older one the skills, agents and hook work as
+before, and nothing is drawn.
+
 ## Install
 
 ```sh
 claude plugin install delegation@entelekheia
 ```
+
+## Credits
+
+The pixel avatars of the Agents pane are inspired by the animated subagent figures of
+[`savvy-progress`](https://github.com/JohnnyVizz/claude-kit/tree/main/plugins/savvy-progress), by
+[JohnnyVizz](https://github.com/JohnnyVizz), in [claude-kit](https://github.com/JohnnyVizz/claude-kit)
+(MIT). The figures, families, tree and cost tiers here are drawn anew.

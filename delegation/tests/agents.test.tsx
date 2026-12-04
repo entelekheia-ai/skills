@@ -47,11 +47,12 @@ test('a child spawned by a subagent is drawn under its parent, with its cost tie
   await ui.unmount()
 
   // Order, nesting, family and tier read from each row's alt text: newest root first, children in spawn order.
+  // The general-purpose agent spawned two children, so it is drawn as a lead.
   const desk = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const alts = (await desk.findAll({ type: 'Svg' })).map(s => String((s as { props?: { alt?: unknown } }).props?.alt ?? ''))
   expect(alts.length).toBe(4)
   expect(alts[0]).toMatch(/^Scout the installed API: reader, opus 9\.9 \(cost \$\$\$\)/)
-  expect(alts[1]).toMatch(/^Lead track 3: generic, fable 5\.2 \(cost \$\$\$\$\)/)
+  expect(alts[1]).toMatch(/^Lead track 3: lead, fable 5\.2 \(cost \$\$\$\$\)/)
   expect(alts[2]).toMatch(/^level 1, Implement track 3: builder, sonnet 5\.5 \(cost \$\$\)/)
   expect(alts[3]).toMatch(/^level 1, Review track 3: reviewer, haiku 5\.5 \(cost \$\)/)
   await desk.unmount()

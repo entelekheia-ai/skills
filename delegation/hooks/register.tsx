@@ -130,6 +130,12 @@ const WORDS: [RegExp, string][] = [
   [/author|writer|sync/, 'author'],
 ]
 
+// A generic agent with children of its own is a lead by what it does; a named family keeps its figure.
+export const asLeads = (list: AgentRun[]): AgentRun[] => {
+  const parents = new Set(list.map(a => a.parentAgentId).filter(Boolean))
+  return list.map(a => (a.family === 'generic' && a.agentId && parents.has(a.agentId) ? { ...a, family: 'lead' } : a))
+}
+
 export function familyOf(type: string): string {
   const bare = (type.split(':').pop() ?? type).toLowerCase()
   if (EXACT[bare]) return EXACT[bare]
@@ -570,7 +576,8 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
     const { Box, Text, Button } = ui
-    const list = await read($, agents)
+    // A generic agent that spawned others is leading them: draw it as a lead, whatever its name.
+    const list = asLeads(await read($, agents))
     const doneOpen = await read($, isDoneOpen)
     const at = Math.max(await read($, now), ...list.map(a => a.startedAt), 0)
     // A tree stays in the running section while any agent in it runs; newest tree first, children in spawn order.
