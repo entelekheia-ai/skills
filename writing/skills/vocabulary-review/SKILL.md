@@ -41,6 +41,7 @@ the file is the maintainer's.
 | The caller asked about | Scope flags |
 |---|---|
 | a branch, a plan's closure, "what changed" | `--diff <BASE>` — added lines since the merge-base with BASE; with no BASE, the remote's default branch |
+| a branch other than the one checked out | `--diff <BASE> --head <BRANCH>` — the same, read from git without a checkout; use it instead of opening another branch's worktree |
 | named docs or folders | `--paths <P> ...` |
 | the whole repository | no flag (every tracked file) |
 

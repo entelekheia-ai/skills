@@ -61,6 +61,9 @@ test("--diff sees only the branch's added lines", () => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, /^docs\/new\.md:1: retired 'zone'/);
   assert.doesNotMatch(r.stdout, /docs\/design\.md/);
+  git("checkout", "-q", "main");
+  const h = run("retired", G, "--diff", "main", "--head", "feature");
+  assert.match(h.stdout, /^docs\/new\.md:1: retired 'zone'/, "--head reads a branch that is not checked out");
 });
 
 test("csv and yaml glossaries parse to the same rows", () => {

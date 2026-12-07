@@ -18,6 +18,7 @@ Columns: term, kind, definition, other-language, code, aliases, retired, source.
 SCOPE (default: every file git tracks under the current directory):
   --diff [BASE]        only lines added on this branch since its merge-base with BASE
                        (default: the remote's default branch, else main, else master)
+  --head REF           with --diff: review REF instead of HEAD, without checking it out
   --paths P [P ...]    these files or directories (tracked files only)
   --second-lang GLOB   files in the glossary's second language (repeatable), e.g. '*.pt-br.md'
   --exclude GLOB       skip files (repeatable); the glossary file itself is always skipped
@@ -211,9 +212,10 @@ def scope_lines(opts):
         return not any(fnmatch.fnmatch(f, g) for g in skip)
     if opts["diff"] is not None:
         base = opts["diff"] or default_base()
-        mb = git("merge-base", "HEAD", base).strip()
+        head = opts["head"] or "HEAD"
+        mb = git("merge-base", head, base).strip()
         cur, ln = None, 0
-        for line in git("diff", "-U0", "--no-color", "--no-ext-diff", mb, "HEAD").splitlines():
+        for line in git("diff", "-U0", "--no-color", "--no-ext-diff", mb, head).splitlines():
             if line.startswith("+++ "):
                 cur = line[6:] if line.startswith("+++ b/") else None
             elif line.startswith("@@"):
@@ -373,7 +375,7 @@ def main(argv):
         raise SystemExit(f"{cmd}: GLOSSARY is required")
     gpath = rest[0]
     opts = {"diff": None, "paths": [], "second": [], "exclude": [], "coin_glob": [], "term": [], "word": [],
-            "glossary_abs": os.path.abspath(gpath), "limit": 0}
+            "glossary_abs": os.path.abspath(gpath), "limit": 0, "head": ""}
     key, i = None, 1
     flags = {"--paths": "paths", "--second-lang": "second", "--exclude": "exclude", "--coin-glob": "coin_glob",
              "--term": "term", "--word": "word"}
@@ -384,6 +386,10 @@ def main(argv):
             if i + 1 < len(rest) and not rest[i + 1].startswith("--"):
                 opts["diff"] = rest[i + 1]
                 i += 1
+            key = None
+        elif a == "--head" and i + 1 < len(rest):
+            opts["head"] = rest[i + 1]
+            i += 1
             key = None
         elif a == "--limit" and i + 1 < len(rest):
             opts["limit"] = int(rest[i + 1])
