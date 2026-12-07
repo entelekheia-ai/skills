@@ -249,7 +249,16 @@ def ctx(text, width=110):
 # ---------- commands ----------
 
 def cmd_retired(rows, opts):
+    # a retired identifier (camelCase, snake_case) matches only as that identifier, never as split prose
     table = [(phrase(w), w, r["term"]) for r in rows for w in r["retired"]]
+    ident = {w for _, w, _ in table if " " not in w and len(split_identifier(w)) > 1}
+
+    def in_one_token(text, ph):
+        for m in TOKEN.finditer(text):
+            parts = [(p, True) for p in split_identifier(m.group(0).strip("-"))]
+            if find_phrase(parts, ph):
+                return True
+        return False
     keepers = {tuple(phrase(x)) for r in rows for x in [r["term"], *r["aliases"], *r["other-language"]]}
     hits = 0
     for f, ln, text in scope_lines(opts):
@@ -257,7 +266,7 @@ def cmd_retired(rows, opts):
         for ph, w, term in table:
             if tuple(ph) in keepers:
                 continue
-            if find_phrase(words, ph):
+            if (in_one_token(text, ph) if w in ident else find_phrase(words, ph)):
                 hits += 1
                 print(f"{f}:{ln}: retired '{w}' (glossary: '{term}') | {ctx(text)}")
     print(f"# {hits} retired-word hit(s)", file=sys.stderr)

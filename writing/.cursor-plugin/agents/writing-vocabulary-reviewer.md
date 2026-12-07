@@ -37,6 +37,6 @@ If the repository path or the scope is missing, stop and say which.
 
 ## The report
 
-Past tense, in the skill's Step 5 shape, under 400 lines. Add one section, **Rulings**, listing each
+Past tense, in the skill's Step 5 shape, under 400 lines unless the brief sets another limit. Add one section, **Rulings**, listing each
 choice the brief left open that you made — a hit you dismissed as a different sense, a term you judged
 to have two referents — with what it costs if you were wrong. The maintainer decides what to change.

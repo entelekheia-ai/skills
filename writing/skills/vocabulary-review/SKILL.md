@@ -48,7 +48,13 @@ the file is the maintainer's.
 Add `--second-lang '<GLOB>'` when the repository keeps a second language (a `.pt-br.md` suffix, a `docs/pt/`
 folder). When names do not say, open the candidate files and list the second-language ones by content;
 one `--second-lang` per pattern, and say in the report which you chose, and `--exclude '<GLOB>'` for generated or vendored files that
-would drown the report (lockfiles, `dist/`, fixtures that quote retired words on purpose).
+would drown the report (lockfiles, `dist/`, fixtures that quote retired words on purpose). Find
+generated files before the first run — `git check-attr linguist-generated -- <files>`, names like
+`*.gen.*`, and the largest entries of `git diff --stat` — since a generated copy of a source doubles every
+count it touches.
+
+To find second-language files by content, count accented letters per file and read the top of the
+list: `git ls-files -z | xargs -0 grep -c '[ãçéêõóáíú]' | sort -t: -k2 -nr | head`.
 
 **The diff scope sees added lines only.** A retired word that survives in an untouched line is outside a
 `--diff` review by design; say so in the report when the caller asked about the whole state.
@@ -66,8 +72,10 @@ id* — and accepts a plural `s`/`es`, so a retired word inside a function name 
 
 Read each hit's context before reporting it. Three hits are not findings: a line that quotes the word in
 order to retire it (a changelog, the glossary's own history, a migration note), a different sense of the
-same letters (a retired *zone* versus a time *zone*), and a match inside an external API name the
-repository cannot rename. Report those as *dismissed*, with the reason, so the next run's reader sees
+same letters (a retired *zone* versus a time *zone*), a match inside an external API name the
+repository cannot rename, and a match inside a path or file name (a link to `012-the-sand-surface.md` is
+not a use of *surface*). A retired word written as an identifier (`groundMap`) matches only that
+identifier; written as words (`ground map`), it matches prose and split identifiers both. Report those as *dismissed*, with the reason, so the next run's reader sees
 they were looked at.
 
 `coined` looks in files under a folder named `plans`, `rfc`/`rfcs`, `adr`/`adrs`, `decisions` or
@@ -106,6 +114,9 @@ lines per term) or one `--term` at a time to read a term's lines.
   to there. More than one referent is a finding: list each sense with two or three `file:line` examples,
   and say which one the glossary's definition names. Start with the terms whose lines span both prose
   and code, and with short common words; those collide most.
+When two rows share an `other-language` word, a hit on that word is tagged under whichever row the
+script reads; read such hits as belonging to both rows, and suggest giving each meaning its own pair.
+
 - **(d) Several words, one thing.** Look for a word that sits where a term should, in lines that say the
   same thing about the same object. Candidates are the bold words `coined` printed and any word the
   caller names; check them with `--word`. A synonym already in the row's `aliases` is accepted and is
