@@ -31,6 +31,11 @@
       "name": "release",
       "source": "release",
       "description": "Release channels for npm packages: adopt a stable and beta channel policy, promote beta to stable, and take a never-published repository to publishing itself from CI through npm trusted publishing."
+    },
+    {
+      "name": "writing",
+      "source": "writing",
+      "description": "Review a repository's vocabulary against its own glossary: retired words that came back, coined terms with no entry, one word for several things, synonyms for one thing, and drift between a language pair — each with file:line."
     }
   ]
 }
