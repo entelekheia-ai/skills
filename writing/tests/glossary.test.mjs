@@ -34,6 +34,15 @@ test("retired exits 1 and names each planted word at file:line, identifiers incl
   assert.match(r.stdout, /src\/checkout\.ts:2: retired 'shopping cart'/);
 });
 
+test("a retired identifier matches only as the identifier", () => {
+  writeFileSync(join(repo, "g2.csv"), "term,retired\norder,shoppingCart\n");
+  const out = run("retired", "g2.csv").stdout;
+  assert.match(out, /src\/checkout\.ts:2/, "shoppingCartToOrder contains the identifier");
+  writeFileSync(join(repo, "g3.csv"), "term,retired\norder,cartTotal\n");
+  writeFileSync(join(repo, "prose.md"), "The cart total is shown.\n");
+  assert.doesNotMatch(run("retired", "g3.csv", "--paths", "prose.md").stdout, /prose\.md/);
+});
+
 test("coined lists bold terms in plans with no row, and skips known ones", () => {
   const out = run("coined", G).stdout;
   assert.match(out, /project\/plans\/001-pricing\.md:3: coined 'ledger'/);
