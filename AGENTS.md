@@ -11,6 +11,7 @@ The `entelekheia` Claude Code marketplace: small plugins, one folder each, insta
 | `publishing/` | `publishing` | The workflow that publishes an item into this catalog: `publish`, and the `extraction-auditor` and `edit-applier` agents |
 | `machine/` | `machine` | Keep a development machine working: `dev-storage` (macOS disk and Time Machine), `repair-agent-host` (VS Code agents panel) |
 | `release/` | `release` | Release channels for npm packages: `release-channels-adopt`, `release-promote`, `release-first-publish` |
+| `writing/` | `writing` | Hold a repository to its own glossary: `vocabulary-review`, and the read-only `vocabulary-reviewer` agent |
 
 ## Rules
 
