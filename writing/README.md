@@ -23,7 +23,7 @@ repository keeps and reports, with `file:line`, where its prose and code identif
 4. Several words for one thing.
 5. Drift between a language pair, such as an English source and its Portuguese translation.
 
-Identifiers are split before matching, so `worldToView` counts as *world to view*.
+Identifiers are split before matching, so `getCustomerId` counts as *get customer id*.
 
 ## The glossary
 

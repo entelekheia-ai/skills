@@ -1,5 +1,5 @@
 # Design
 
-Every object lives in world space.
-The ground mesh is drawn after the sky.
-Each zone keeps its own colour.
+Every customer has one account.
+The client pays on delivery.
+Each zone keeps its own price list.

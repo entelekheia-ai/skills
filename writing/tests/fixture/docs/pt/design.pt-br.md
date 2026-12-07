@@ -1,4 +1,4 @@
 # Projeto
 
-Todo objeto vive no world space.
-Cada região tem sua cor.
+Todo customer tem uma conta.
+Cada região tem sua tabela de preços.

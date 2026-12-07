@@ -20,36 +20,36 @@ const G = "docs/reference/glossary.md";
 const run = (...a) => spawnSync("python3", [script, ...a], { cwd: repo, encoding: "utf8" });
 
 test("split turns identifiers into words", () => {
-  const out = run("split", "worldPerCssPx", "fs_terrain", "TERRAIN_EXTENT").stdout;
-  assert.match(out, /worldPerCssPx: world per css px/);
-  assert.match(out, /fs_terrain: fs terrain/);
-  assert.match(out, /TERRAIN_EXTENT: terrain extent/);
+  const out = run("split", "customerId", "order_total", "ORDER_LIMIT").stdout;
+  assert.match(out, /customerId: customer id/);
+  assert.match(out, /order_total: order total/);
+  assert.match(out, /ORDER_LIMIT: order limit/);
 });
 
 test("retired exits 1 and names each planted word at file:line, identifiers included", () => {
   const r = run("retired", G);
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /docs\/design\.md:4: retired 'ground mesh'/);
+  assert.match(r.stdout, /docs\/design\.md:4: retired 'client'/);
   assert.match(r.stdout, /docs\/design\.md:5: retired 'zone'/);
-  assert.match(r.stdout, /src\/view\.ts:2: retired 'scene space'/);
+  assert.match(r.stdout, /src\/checkout\.ts:2: retired 'shopping cart'/);
 });
 
 test("coined lists bold terms in plans with no row, and skips known ones", () => {
   const out = run("coined", G).stdout;
-  assert.match(out, /project\/plans\/001-relief\.md:3: coined 'wash'/);
-  assert.doesNotMatch(out, /coined 'heightfield'/);
+  assert.match(out, /project\/plans\/001-pricing\.md:3: coined 'ledger'/);
+  assert.doesNotMatch(out, /coined 'customer'/);
   assert.doesNotMatch(out, /lattice/, "a folder whose name merely contains 'plan' is not a record folder");
 });
 
 test("uses marks code and prose hits", () => {
-  const out = run("uses", G, "--term", "world space").stdout;
-  assert.match(out, /src\/view\.ts:1: \[code 'worldPerCssPx', code, 1st\]/);
-  assert.match(out, /docs\/design\.md:3: \[term 'world space', prose, 1st\]/);
+  const out = run("uses", G, "--term", "customer").stdout;
+  assert.match(out, /src\/checkout\.ts:1: \[code 'customerId', code, 1st\]/);
+  assert.match(out, /docs\/design\.md:3: \[term 'customer', prose, 1st\]/);
 });
 
 test("pairs flags an untranslated term in the second language", () => {
   const out = run("pairs", G, "--second-lang", "*.pt-br.md").stdout;
-  assert.match(out, /docs\/pt\/design\.pt-br\.md:3: 2nd-language file uses 'world space'/);
+  assert.match(out, /docs\/pt\/design\.pt-br\.md:3: 2nd-language file uses 'customer'/);
 });
 
 test("--diff sees only the branch's added lines", () => {

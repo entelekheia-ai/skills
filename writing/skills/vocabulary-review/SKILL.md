@@ -60,8 +60,8 @@ python3 glossary.py coined  <GLOSSARY> <SCOPE>     # (b) bold terms in plans, RF
 python3 glossary.py pairs   <GLOSSARY> <SCOPE> --second-lang '<GLOB>'   # (e) only with a second language
 ```
 
-Every hit is already `file:line`. Matching splits identifiers — `worldPerCssPx` is read as *world per css
-px* — and accepts a plural `s`/`es`, so a retired word inside a function name is a hit too.
+Every hit is already `file:line`. Matching splits identifiers — `getCustomerId` is read as *get customer
+id* — and accepts a plural `s`/`es`, so a retired word inside a function name is a hit too.
 
 Read each hit's context before reporting it. Three hits are not findings: a line that quotes the word in
 order to retire it (a changelog, the glossary's own history, a migration note), a different sense of the
@@ -117,9 +117,22 @@ the added lines; on a whole-repository scope, start with the ten terms with the 
 
 One section per kind, in this order: retired words, coined terms without a row, one word for several
 things, several words for one thing, language-pair drift, then *dismissed*. Each finding is one line:
-`file:line` — what was found — what the glossary says. Under (c) and (d), say which sense or word the
-glossary should keep when the glossary's own selection rule (the paragraph above its table) decides it;
-otherwise write *for the maintainer* and why.
+`file:line` — what was found — what the glossary says.
+
+Under (c) and (d), end each finding with a suggestion. **The default suggestion is the meaning the word
+has in the segment the repository belongs to** — the field its readers come from (a rendering engine,
+a payments service, a compiler): that sense keeps the word, and every other sense gets a new name.
+Under (d), the suggestion is the word that segment uses for the thing. Name the segment and, where you
+can, one well-known source that uses the word that way (a standard, a major library's documentation),
+so the maintainer can check the claim. Two cases change the suggestion:
+
+- **The glossary's selection rule** (the paragraph above its table) says otherwise: follow the rule and
+  say so.
+- **The word names a concept of the project's own**, with no meaning in the segment: the project keeps
+  it, and the suggestion renames the senses that collide with it.
+
+When the segment has no settled meaning for the word, or gives it two, write *for the maintainer* and
+why.
 
 End with the scope that ran (the flags, the base and its merge-base commit when `--diff`), the glossary
 path, and what this run could not see: untouched lines on a diff scope, files excluded, a second language
@@ -134,7 +147,7 @@ paste.
 - [ ] The scope is stated in the report, with the merge-base commit on a `--diff` run
 - [ ] Every finding carries `file:line`
 - [ ] Each `retired` and `coined` hit was read in context; non-findings are listed as dismissed with a reason
-- [ ] (c) and (d) name the senses or words with examples, and who decides when the glossary's rule does not
+- [ ] (c) and (d) name the senses or words with examples, and end with a suggestion: the segment's meaning, the glossary's rule, or *for the maintainer* with why
 - [ ] What the run could not see is stated
 - [ ] Nothing in the repository was written
 

@@ -11,7 +11,7 @@ skill looks for, then `GLOSSARY.md`.
 | `kind` | A short label the repository uses: `concept`, `component`, `role`, `unit`, `domain` | no |
 | `definition` | One sentence | no |
 | `other-language` | The paired term in the second language; empty when the project writes one language | yes |
-| `code` | Identifiers that name it (`viewMatrix`, `fs_terrain`) | yes |
+| `code` | Identifiers that name it (`customerId`, `ORDER_LIMIT`) | yes |
 | `aliases` | Synonyms the project accepts | yes |
 | `retired` | Words that must not come back for this meaning | yes |
 | `source` | Where the term is normative: `file#anchor` or `file:line` | no |
@@ -32,8 +32,8 @@ it recommends a word, and asks the maintainer when the rule does not decide. A c
 ```markdown
 | term | kind | definition | other-language | code | aliases | retired | source |
 |---|---|---|---|---|---|---|---|
-| world space | concept | The fixed frame that holds every object. | espaço do mundo | `worldToView` | world frame | scene space | docs/design.md#frames |
-| heightfield | concept | A height mesh over a 2D domain. | campo de altura | `TERRAIN_EXTENT` | terrain | ground mesh | docs/design.md#relief |
+| customer | domain | A person or company that buys from us. | cliente | `customerId`, `customer_id` | account holder | client, buyer | docs/domain.md#customer |
+| order | domain | A customer's request to buy one or more items. | pedido | `OrderService`, `ORDER_LIMIT` | purchase | basket | docs/domain.md#order |
 | invoice | domain | A request for payment sent to a customer. | fatura | `InvoiceId` | bill | statement | docs/billing.md |
 ```
 
@@ -56,8 +56,8 @@ With no glossary yet, write a one-row file with the words the review is about, a
 `uses` with `--word` for the rest:
 
 ```sh
-printf 'term\nworld\n' > /tmp/seed.csv
-python3 glossary.py uses /tmp/seed.csv --word terrain --word surface
+printf 'term\ncustomer\n' > /tmp/seed.csv
+python3 glossary.py uses /tmp/seed.csv --word client --word account
 ```
 
 The lines it prints, sorted by sense, become the first rows.
