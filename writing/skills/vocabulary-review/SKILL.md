@@ -21,7 +21,7 @@ session's model. `glossary.py` below means `${CLAUDE_SKILL_DIR}/scripts/glossary
 
 ## Step 1 — Find the glossary
 
-Use the path the caller gave. Otherwise look for `docs/reference/glossary.md`, then `GLOSSARY.md`, then
+Use the path the caller gave, inside the repository or outside it (a seed glossary written for one run is a glossary). Otherwise look for `docs/reference/glossary.md`, then `GLOSSARY.md`, then
 any `glossary.*` that `git ls-files` lists. A glossary may be Markdown, CSV, JSON or YAML; its columns are
 in [references/glossary-shape.md](references/glossary-shape.md).
 
@@ -45,7 +45,8 @@ the file is the maintainer's.
 | the whole repository | no flag (every tracked file) |
 
 Add `--second-lang '<GLOB>'` when the repository keeps a second language (a `.pt-br.md` suffix, a `docs/pt/`
-folder — read the file names, never guess), and `--exclude '<GLOB>'` for generated or vendored files that
+folder). When names do not say, open the candidate files and list the second-language ones by content;
+one `--second-lang` per pattern, and say in the report which you chose, and `--exclude '<GLOB>'` for generated or vendored files that
 would drown the report (lockfiles, `dist/`, fixtures that quote retired words on purpose).
 
 **The diff scope sees added lines only.** A retired word that survives in an untouched line is outside a
@@ -68,8 +69,19 @@ same letters (a retired *zone* versus a time *zone*), and a match inside an exte
 repository cannot rename. Report those as *dismissed*, with the reason, so the next run's reader sees
 they were looked at.
 
-`coined` looks in paths that contain `plan`, `rfc`, `adr`, `decision` or `proposal`. When the repository
-keeps its design records elsewhere, pass `--coin-glob '<GLOB>'`.
+`coined` looks in files under a folder named `plans`, `rfc`/`rfcs`, `adr`/`adrs`, `decisions` or
+`proposals`. When the repository keeps its design records elsewhere, pass `--coin-glob '<GLOB>'`
+(matched against the whole path).
+
+Most bold text is emphasis, not a coined term, and `coined` cannot tell them apart beyond a short list
+of function words. Keep a bold phrase as a candidate when it is a noun phrase that names a thing the
+document goes on to use (it recurs, in bold or not, or it appears in a heading or an identifier);
+dismiss the rest as *emphasis* in one line with the count, not one line each. Counting recurrences
+first saves the reading: `... coined ... | sed "s/.*coined '\([^']*\)'.*/\1/" | sort | uniq -c | sort -rn`.
+
+Two more classes are not findings for `pairs`: quoted data in the other language (test fixtures,
+sample content, user-facing strings in an `i18n` file), and a pair term inside a config key or string
+value the format fixes. `pairs` already ignores identifiers; it still reads strings.
 
 ## Step 4 — Judge one-word-many-things and many-words-one-thing
 
@@ -81,7 +93,13 @@ python3 glossary.py uses <GLOSSARY> <SCOPE> --word '<word>' [--word ...]
 ```
 
 Each line is tagged with the form matched (`term`, `alias`, `other-language`, `code`, `retired`, or a
-free `word`), whether it was in prose or code, and the file's language.
+free `word`), whether it was in prose or code, and the file's language. The tag says which spelling
+matched, never which sense: an alias or an identifier that carries most of a term's lines is itself a
+lead for (c) or (d).
+
+The output's first line counts lines per term. On a whole-repository scope it runs to thousands of
+lines: redirect it to a file outside the repository, read the counts, and pass `--limit N` (first N
+lines per term) or one `--term` at a time to read a term's lines.
 
 - **(c) One word, several things.** For each term, read its lines and sort them by what the word refers
   to there. More than one referent is a finding: list each sense with two or three `file:line` examples,

@@ -5,8 +5,9 @@
 Usage:
   glossary.py parse   GLOSSARY
   glossary.py retired GLOSSARY [SCOPE]          exit 1 when a retired word is found
-  glossary.py coined  GLOSSARY [SCOPE] [--coin-glob GLOB ...]
-  glossary.py uses    GLOSSARY [SCOPE] [--term TERM ...] [--word WORD ...]
+  glossary.py coined  GLOSSARY [SCOPE] [--coin-glob GLOB ...]   default: files under a plans/, rfc(s)/,
+                                                 adr(s)/, decisions/ or proposals/ folder
+  glossary.py uses    GLOSSARY [SCOPE] [--term TERM ...] [--word WORD ...] [--limit N]
   glossary.py pairs   GLOSSARY [SCOPE]
   glossary.py split   IDENTIFIER ...
 
@@ -31,7 +32,11 @@ LIST_COLUMNS = {"code", "aliases", "retired", "other-language"}
 LETTER = r"[^\W\d_]"
 TOKEN = re.compile(rf"{LETTER}[\w\-]*", re.UNICODE)
 BOLD = re.compile(r"\*\*([^*\n]{2,60}?)\*\*|__([^_\n]{2,60}?)__")
-DEFAULT_COIN_GLOBS = ["*plan*/*", "*rfc*/*", "*adr*/*", "*decision*/*", "*proposal*/*"]
+RECORD_DIR = re.compile(r"^(plans?|rfcs?|adrs?|decisions?|proposals?)$", re.I)
+EMPHASIS = set("""not never no must only all any each every one both either none always also just here there
+where when what which who why how this that these those it its is are be was were will would should may
+might can could do does did and or but if then else so as at by for from in into of on to with without
+note warning important status why how before after first last new old same other every""".split())
 
 
 # ---------- glossary ----------
@@ -262,17 +267,20 @@ def cmd_coined(rows, opts):
     for r in rows:
         for x in [r["term"], *r["aliases"], *r["other-language"], *r["code"], *r["retired"]]:
             known.add(tuple(phrase(x)))
-    globs = opts["coin_glob"] or DEFAULT_COIN_GLOBS
+    globs = opts["coin_glob"]
     seen = 0
     for f, ln, text in scope_lines(opts):
-        if not any(fnmatch.fnmatch(f.lower(), g) or fnmatch.fnmatch(f.lower(), "*/" + g) for g in globs):
+        if globs:
+            if not any(fnmatch.fnmatch(f, g) for g in globs):
+                continue
+        elif not any(RECORD_DIR.match(seg) for seg in f.split("/")[:-1]):
             continue
         for m in BOLD.finditer(text):
             t = (m.group(1) or m.group(2)).strip().strip("`.:,;")
             words = t.split()
             if not words or len(words) > 4 or t.endswith((".", "!", "?")) or not re.match(LETTER, t):
                 continue
-            if tuple(phrase(t)) in known:
+            if tuple(phrase(t)) in known or words[0].lower() in EMPHASIS or t[0].isdigit():
                 continue
             seen += 1
             print(f"{f}:{ln}: coined '{t}' has no glossary row | {ctx(text)}")
@@ -304,9 +312,10 @@ def cmd_uses(rows, opts):
                     where = "code" if any(c for _, c in words[i:i + len(ph)]) else "prose"
                     hits[name].append(f"{f}:{ln}: [{kind} '{form}', {where}, {lang}] {ctx(text)}")
                     break
+    print("# counts: " + ", ".join(f"{n}={len(hits[n])}" for n, _ in entries))
     for name, _ in entries:
         print(f"## {name} — {len(hits[name])} line(s)")
-        for h in hits[name]:
+        for h in hits[name][: opts["limit"]] if opts["limit"] else hits[name]:
             print(h)
     return 0
 
@@ -316,7 +325,7 @@ def cmd_pairs(rows, opts):
         raise SystemExit("pairs: name the second language's files with --second-lang GLOB")
     per_file = {}
     for f, ln, text in scope_lines(opts):
-        words = line_words(text)
+        words = [(w, c) for w, c in line_words(text) if not c]  # prose only: an identifier is not translated
         second = is_second(f, opts)
         for r in rows:
             if not r["other-language"]:
@@ -352,7 +361,7 @@ def cmd_pairs(rows, opts):
 
 
 def main(argv):
-    if not argv or argv[0] in ("-h", "--help"):
+    if not argv or argv[0] in ("-h", "--help") or "--help" in argv or "-h" in argv:
         print(__doc__)
         return 0
     cmd, rest = argv[0], argv[1:]
@@ -364,7 +373,7 @@ def main(argv):
         raise SystemExit(f"{cmd}: GLOSSARY is required")
     gpath = rest[0]
     opts = {"diff": None, "paths": [], "second": [], "exclude": [], "coin_glob": [], "term": [], "word": [],
-            "glossary_abs": os.path.abspath(gpath)}
+            "glossary_abs": os.path.abspath(gpath), "limit": 0}
     key, i = None, 1
     flags = {"--paths": "paths", "--second-lang": "second", "--exclude": "exclude", "--coin-glob": "coin_glob",
              "--term": "term", "--word": "word"}
@@ -375,6 +384,10 @@ def main(argv):
             if i + 1 < len(rest) and not rest[i + 1].startswith("--"):
                 opts["diff"] = rest[i + 1]
                 i += 1
+            key = None
+        elif a == "--limit" and i + 1 < len(rest):
+            opts["limit"] = int(rest[i + 1])
+            i += 1
             key = None
         elif a in flags:
             key = flags[a]
@@ -387,6 +400,11 @@ def main(argv):
         i += 1
     rows = load_glossary(gpath)
     if cmd == "parse":
+        for r in rows:
+            src = re.split(r"[#:]", r["source"])[0] if r["source"] else ""
+            if src and not os.path.exists(src):
+                print(f"# warning: row '{r['term']}' (line {r['line']}): source {src} does not exist here",
+                      file=sys.stderr)
         print(json.dumps(rows, ensure_ascii=False, indent=1))
         return 0
     fn = {"retired": cmd_retired, "coined": cmd_coined, "uses": cmd_uses, "pairs": cmd_pairs}.get(cmd)

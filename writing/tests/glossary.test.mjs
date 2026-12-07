@@ -38,6 +38,7 @@ test("coined lists bold terms in plans with no row, and skips known ones", () =>
   const out = run("coined", G).stdout;
   assert.match(out, /project\/plans\/001-relief\.md:3: coined 'wash'/);
   assert.doesNotMatch(out, /coined 'heightfield'/);
+  assert.doesNotMatch(out, /lattice/, "a folder whose name merely contains 'plan' is not a record folder");
 });
 
 test("uses marks code and prose hits", () => {
