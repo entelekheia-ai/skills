@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "writing",
+  "version": "0.0.0",
+  "description": "Review a repository's vocabulary against its own glossary: retired words that came back, coined terms with no entry, one word for several things, synonyms for one thing, and drift between a language pair — each with file:line.",
+  "author": {
+    "name": "Danilo Borges",
+    "url": "https://github.com/daniloborges"
+  },
+  "homepage": "https://github.com/entelekheia-ai/skills/tree/main/writing",
+  "repository": "https://github.com/entelekheia-ai/skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "writing",
+    "glossary",
+    "terminology",
+    "review"
+  ]
+}

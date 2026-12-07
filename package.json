@@ -6,7 +6,8 @@
     "method",
     "publishing",
     "machine",
-    "release"
+    "release",
+    "writing"
   ],
   "scripts": {
     "version": "changeset version && node scripts/sync-versions.mjs"
