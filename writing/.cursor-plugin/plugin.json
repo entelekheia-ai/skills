@@ -1,6 +1,6 @@
 {
   "name": "writing",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Review a repository's vocabulary against its own glossary: retired words that came back, coined terms with no entry, one word for several things, synonyms for one thing, and drift between a language pair — each with file:line.",
   "homepage": "https://github.com/entelekheia-ai/skills/tree/main/writing",
   "repository": "https://github.com/entelekheia-ai/skills",
