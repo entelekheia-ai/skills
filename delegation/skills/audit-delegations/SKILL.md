@@ -147,9 +147,9 @@ A skills-only install (`npx skills add`) fetches this skill's folder only, not t
 `scripts/`; copy both by hand from the catalog repository, `entelekheia-ai/skills` on GitHub, folder
 `delegation/hooks/` and `delegation/scripts/`.
 
-A second reason favours a subagent even for a short fixed half: **an `effort` level reaches a subagent
-dispatched through the Agent tool only through its frontmatter.** When the routing table wants a level
-other than the model's default, a definition is the only way to get it.
+A second reason favours a subagent even for a short fixed half: **a definition fixes the `effort` level once**,
+so no caller has to remember it. An `Agent` call can also pass `effort` from Claude Code 2.1.292; on an older
+version, the definition is the only way to run a level other than the model's default.
 
 Two shapes of role need a choice made here:
 

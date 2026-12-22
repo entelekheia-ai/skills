@@ -95,7 +95,7 @@ three ways to raise it mid-session cost very differently, because of how prompt 
 
 | Raise by | What it costs |
 |---|---|
-| **Effort** — `/effort`, or a skill whose frontmatter sets `effort:` | On Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, and Fable 5.1 and later, nothing: Claude Code applies the change per message and keeps the cache. On older models it invalidates the cache |
+| **Effort** — `/effort`, or a skill whose frontmatter sets `effort:` | On Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, and Fable 5.1 and later, nothing: Claude Code applies the change per message and keeps the cache. Bedrock, Google Cloud's Agent Platform and a Claude apps gateway need Claude Code 2.1.347 or later for that. On older models, with `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` set, or under a HIPAA configuration, the change invalidates the cache |
 | **A subagent** on a stronger model | The session's cache is untouched; the subagent starts cold on its own brief, and the session pays for writing the brief and reading the report |
 | **A model switch** — `/model`, `opusplan` entering or leaving plan mode, or a skill whose frontmatter sets `model:` (that turn only; the session model resumes on the next prompt) | The whole context is reprocessed, **twice**: each model has its own cache, so the switch misses it, and the return usually misses too, because the API looks back at most 20 blocks for an earlier cache entry |
 
@@ -104,15 +104,20 @@ separable heavy part; switch the session's model only while the context is still
 
 - A session that will need Opus's judgement later is cheaper started on **Opus 5.6 at its default `medium`**
   than started on a smaller model and switched.
-- A scripted pipeline, or a session whose harder turns need more effort rather than a stronger model, is the
-  case for starting on **Sonnet 5.6**: raising its effort keeps the cache too.
+- A scripted pipeline, or a session of well-scoped work whose harder turns need at most `high`, is the case
+  for starting on **Sonnet 5.6**: raising its effort keeps the cache too. Treat this as a starting point to
+  tune; early evidence supports it up to `high` only.
+- A session you expect to need `xhigh`, or one where a missed finding is costly, such as a security review,
+  starts on **Opus 5.6 at `low`** instead.
 - **A day that mixes routine work with one harder piece** has two sound shapes. If the harder piece shares
   the session's context — a refactor of the module you have been fixing all day — start on Opus 5.6, run the
   routine turns at `low`, and raise the effort for the refactor; you pay Opus's higher price per token on
   the routine turns and nothing at the raise. If the harder piece is separable and the routine work
   dominates, start on Sonnet 5.6 and delegate the harder piece to an Opus subagent (the second pattern below).
-- **Haiku is for mechanical work**, not for judgement. Haiku 4.5 takes no effort parameter, and it reasons at
-  length before answering when asked to judge; Haiku 5.5, which the `haiku` alias now runs, does take one.
+- **Haiku is the choice for mechanical work.** Keep judgement off Haiku 4.5: it takes no effort parameter, and
+  it reasons at length before answering when asked to judge. Haiku 5.5 takes an effort level; give it
+  short classification only where you check the answers. The `haiku` alias runs 5.5 on the Anthropic API and
+  4.5 on the cloud providers.
 
 Two delegation patterns keep the session's cache:
 
@@ -180,7 +185,7 @@ Every delegation names `model`; a delegation without one inherits the session's 
 ```
 
 `shape` names the row from Step 2 (`locate`, `verbatim-conversion`, `well-specified-implement`, …).
-`effort` is the row's choice even though the `Agent` tool cannot pass one — write it anyway: the call's own
+`effort` is the row's choice, written here whether or not the call also passes it: the call's own
 transcript keeps its `input.prompt` verbatim, so `measure` reads the declaration straight out of the call
 that made it, and pairs declared with asked exactly, even for several calls running in parallel, with
 nothing to keep fresh or let go stale. Add `topology=` (`main-loop`, `one-subagent` or `workflow:N`) and
@@ -208,10 +213,11 @@ const fix   = await agent(`Implement …`,                    { label: 'fix',   
 const rev   = await agent(`Review the diff adversarially …`, { label: 'review', model: 'opus',   effort: 'medium' })
 ```
 
-**Effort reaches a subagent only through a Workflow `agent()` site or an `effort:` field in a subagent
-definition's frontmatter.** The `Agent` tool takes no effort argument: its subagent runs at the level Claude
-Code resolves for that model, and the subagent's transcript records which. Omit effort on Haiku 4.5 — the
-API rejects it. In Claude Code, Opus 5.5 and 5.6, Sonnet 5.5 and 5.6, Haiku 5.5 and Fable 5.2 default to `medium`; Sonnet 5
+**Effort reaches a subagent three ways:** a Workflow `agent()` site, an `effort:` field in a subagent
+definition's frontmatter, or, from Claude Code 2.1.292, the `effort` parameter of the `Agent` call, which wins
+over the definition. Pass the row's effort on the call when the definition does not already set it. With none of
+the three, the subagent runs at the level Claude Code resolves for that model, and its transcript records which.
+Omit effort on Haiku 4.5 — the API rejects it. In Claude Code, Opus 5.5 and 5.6, Sonnet 5.5 and 5.6, Haiku 5.5 and Fable 5.2 default to `medium`; Sonnet 5
 and Opus 5 default to `high`. On the Claude API, Opus 5.6 and Sonnet 5.6 default to `medium`, and Sonnet 5.5
 and Fable 5.2 to `high`. The same level does not mean the same amount of reasoning on two models: re-measure
 a row when its alias moves to a new version.
@@ -237,8 +243,8 @@ about this table, and a platform release can move any of them — re-verify agai
 Delegate at the cheaper row behind a real gate, and let the gate — never a hunch — trigger the retry:
 
 1. A `sonnet` implement that fails its gate → the same task on `opus` at `medium`.
-2. An `opus` row that fails → `high`, then `xhigh`, one rung per failure. Effort changes need a Workflow
-   `agent()` site or an `effort:` frontmatter field.
+2. An `opus` row that fails → `high`, then `xhigh`, one rung per failure. Pass the new effort on the
+   `Agent` call (Claude Code 2.1.292 or later), at a Workflow `agent()` site, or in an `effort:` frontmatter field.
 3. A task that fails at `xhigh` → **back to the main loop**, never to a wider fan-out or a stronger subagent.
 
 When a delegation fails on **reasoning** — it invented, contradicted itself, missed the premise — move it
@@ -257,7 +263,7 @@ saves, because a wrong cheap result is paid at every later step.
 - [ ] A cheaper model was tried before a wider fan-out
 - [ ] The session's own model was chosen by how it will raise capacity (Part 0b)
 - [ ] The task was classified, and the row found by what the subagent does
-- [ ] `model` is on the call and on every Workflow site; `effort` is absent on Haiku and on `Agent` lines
+- [ ] `model` is on the call and on every Workflow site; `effort` is set wherever the row names one, and absent on Haiku 4.5
 - [ ] Every `Agent` prompt opens with a `[route-work]` line naming `shape`, `model` and `effort`; a widening
       Workflow site's `topology=`/`relieves=` are in its `meta.description`
 - [ ] The brief carries the clauses in `references/brief-clauses.md` that fit it

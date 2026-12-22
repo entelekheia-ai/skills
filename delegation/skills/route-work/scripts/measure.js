@@ -280,7 +280,7 @@ function tally({ agentCalls, workflows }) {
       audit.mismatch.push({ id: d.id, subagentType: d.subagentType, said, ran, asked: d.asked })
       bump('announced-model-mismatch')
     }
-    // Audit only — the Agent tool takes no effort argument, so this is never a finding rule, just what the
+    // Audit only — a definition or the model's default can set the effort, so this is never a finding rule, just what the
     // announcement line said against the reasoning level the subagent transcript shows actually ran.
     if (d.announced.effort && d.ranEffort && d.announced.effort !== d.ranEffort) {
       audit.effortMismatch.push({ id: d.id, subagentType: d.subagentType, said: d.announced.effort, ran: d.ranEffort })
@@ -348,7 +348,7 @@ function table(data, t, since, until) {
   out.push(`  covered by a line:      ${a.announced}${pct(a.announced)}`)
   out.push(`  covered by none:        ${a.unannounced}${pct(a.unannounced)}`)
   out.push(`  line without model=:    ${a.announcedNoModel}`)
-  out.push(`  line naming an effort:  ${a.effortAnnounced}  (announced; the call carried none — see ranEffort)`)
+  out.push(`  line naming an effort:  ${a.effortAnnounced}  (announced; compare with the effort that ran, below)`)
   out.push(`  announced != ran:       ${a.mismatch.length}`)
   for (const m of a.mismatch) out.push(`    ${m.subagentType}: said ${m.said}, asked ${m.asked || 'inherit'}, ran ${m.ran}`)
   out.push(`  announced effort != ran: ${a.effortMismatch.length}`)

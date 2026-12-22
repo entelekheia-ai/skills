@@ -2,6 +2,10 @@
 
 [Português](route-work-evidence.pt-br.md)
 
+> **Expired on 2026-12-22.** Every number below was measured on Sonnet 5, Opus 5.5 and Haiku 4.5 or earlier.
+> Sonnet 5.5, Haiku 5.5, Opus 5.6 and Sonnet 5.6 have shipped since, and none of them is covered here. Read it
+> as the record of how the table was first written.
+
 ***Expires when** there are new measurements, answers to the hypotheses, or a review of the external
 claims not measured here; when Sonnet 5.5 and Haiku 5.5 ship; or when Anthropic issues new recommendations.*
 

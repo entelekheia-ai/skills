@@ -28,7 +28,7 @@ Read three things in it before changing anything:
 - **`asked=inherit`** — a delegation that named no model and ran on the session's. The table cannot have
   chosen it.
 - **Where `asked` and `ran` differ** — an ask that was overridden, which nothing else reports.
-- **The effort that ran** — an `Agent` call cannot carry one, so the transcript's value is the truth.
+- **The effort that ran** — the call, the definition or the model's default may have set it, so the transcript's value is the truth.
 
 ## Record — one row for every delegation you verified
 

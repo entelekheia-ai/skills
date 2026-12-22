@@ -2,6 +2,10 @@
 
 [English](route-work-evidence.md)
 
+> **Expirada em 2026-12-22.** Todos os números abaixo foram medidos em Sonnet 5, Opus 5.5 e Haiku 4.5 ou
+> anteriores. Sonnet 5.5, Haiku 5.5, Opus 5.6 e Sonnet 5.6 saíram depois, e nenhum deles está coberto aqui.
+> Leia como registro de como a tabela foi escrita.
+
 ***Expira quando** houver novas medições, respostas às hipóteses ou revisão das afirmações externas não
 medidas; no lançamento do Sonnet 5.5 e do Haiku 5.5; ou com novas recomendações da Anthropic.*
 
