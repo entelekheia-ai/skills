@@ -27,8 +27,8 @@ is what keeps their runs intact.
 
 This definition runs on the routing table's row for a well-specified implement behind a gate. A
 cross-cutting change — one that crosses packages or several tracks' seams — is the table's `opus` row:
-the caller passes `model: opus` on the call. An escalation past Opus's default effort cannot travel on an
-`Agent` call, so the `high` and `xhigh` rungs need a Workflow `agent()` site.
+the caller passes `model: opus` on the call. For the `high` and `xhigh` rungs, the
+caller also passes `effort` on the call (Claude Code 2.1.292 or later) or uses a Workflow `agent()` site.
 
 ## What the caller gives you
 

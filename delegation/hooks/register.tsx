@@ -68,10 +68,12 @@ const prices = new Map<string, Price>([
   ['claude-haiku-5-5', { in: 0.1, out: 0.5, cacheRead: 0.01, context: 1_000_000 }],
   ['claude-sonnet-5', { in: 2, out: 10, cacheRead: 0.2, context: 1_000_000 }],
   ['claude-sonnet-5-5', { in: 2, out: 10, cacheRead: 0.1, context: 1_000_000 }],
+  ['claude-sonnet-5-6', { in: 2, out: 10, cacheRead: 0.1, context: 1_000_000 }],
   ['claude-opus-4-8', { in: 5, out: 25, cacheRead: 0.5, context: 1_000_000 }],
   ['claude-opus-5', { in: 5, out: 25, cacheRead: 0.5, context: 1_000_000 }],
   ['claude-opus-5-5', { in: 4, out: 20, cacheRead: 0.2, context: 1_000_000 }],
-  ['claude-fable-5', { in: 10, out: 50, cacheRead: 0.25, context: 1_000_000 }],
+  ['claude-opus-5-6', { in: 4, out: 20, cacheRead: 0.2, context: 1_000_000 }],
+  ['claude-fable-5', { in: 10, out: 50, cacheRead: 1, context: 1_000_000 }],
   ['claude-fable-5-1', { in: 10, out: 50, cacheRead: 0.25, context: 1_000_000 }],
   ['claude-fable-5-2', { in: 8, out: 40, cacheRead: 0.2, context: 1_000_000 }],
 ])
