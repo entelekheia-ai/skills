@@ -95,23 +95,24 @@ three ways to raise it mid-session cost very differently, because of how prompt 
 
 | Raise by | What it costs |
 |---|---|
-| **Effort** — `/effort`, or a skill whose frontmatter sets `effort:` | On Opus 5.5 and Fable 5.2, nothing: Claude Code applies the change per message and keeps the cache. On other models it invalidates the cache |
+| **Effort** — `/effort`, or a skill whose frontmatter sets `effort:` | On Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, and Fable 5.1 and later, nothing: Claude Code applies the change per message and keeps the cache. On older models it invalidates the cache |
 | **A subagent** on a stronger model | The session's cache is untouched; the subagent starts cold on its own brief, and the session pays for writing the brief and reading the report |
 | **A model switch** — `/model`, `opusplan` entering or leaving plan mode, or a skill whose frontmatter sets `model:` (that turn only; the session model resumes on the next prompt) | The whole context is reprocessed, **twice**: each model has its own cache, so the switch misses it, and the return usually misses too, because the API looks back at most 20 blocks for an earlier cache entry |
 
 So the working order is: **raise by effort where the session's model allows it; otherwise delegate the
 separable heavy part; switch the session's model only while the context is still short.**
 
-- A session that will need capacity later is cheaper started on **Opus 5.5 at its default `medium`** than
-  started on a smaller model and switched.
-- A scripted pipeline that never needs to raise is the case for starting on **Sonnet 5**.
+- A session that will need Opus's judgement later is cheaper started on **Opus 5.6 at its default `medium`**
+  than started on a smaller model and switched.
+- A scripted pipeline, or a session whose harder turns need more effort rather than a stronger model, is the
+  case for starting on **Sonnet 5.6**: raising its effort keeps the cache too.
 - **A day that mixes routine work with one harder piece** has two sound shapes. If the harder piece shares
-  the session's context — a refactor of the module you have been fixing all day — start on Opus 5.5, run the
+  the session's context — a refactor of the module you have been fixing all day — start on Opus 5.6, run the
   routine turns at `low`, and raise the effort for the refactor; you pay Opus's higher price per token on
   the routine turns and nothing at the raise. If the harder piece is separable and the routine work
-  dominates, start on Sonnet 5 and delegate the harder piece to an Opus subagent (the second pattern below).
-- **Haiku 4.5 is for mechanical work**, not for judgement: it takes no effort parameter, and it reasons at
-  length before answering when asked to judge.
+  dominates, start on Sonnet 5.6 and delegate the harder piece to an Opus subagent (the second pattern below).
+- **Haiku is for mechanical work**, not for judgement. Haiku 4.5 takes no effort parameter, and it reasons at
+  length before answering when asked to judge; Haiku 5.5, which the `haiku` alias now runs, does take one.
 
 Two delegation patterns keep the session's cache:
 
@@ -163,7 +164,7 @@ Every row starts on `basis: shipped default`; `update` replaces that with your o
 must run, design, contest the premise → `opus`, `high`–`xhigh` — start at `high` and let a gate failure
 raise it, the same escalation Step 4 uses. If the shape recurs, give it a row with `update`.
 
-**Never route a subagent above `opus`.** The reason is cost: Fable 5.2 costs twice Opus 5.5 per token
+**Never route a subagent above `opus`.** The reason is cost: Fable 5.2 costs twice Opus 5.6 per token
 (USD 8/40 against USD 4/20 per million), and no shape of delegated work has been measured to need it. Run
 Fable when you choose it for one task — a review of Opus's work, or a problem Opus did not settle — as the
 main loop. A task that fails at the top of the ladder returns to the main loop instead (Step 4).
@@ -210,8 +211,10 @@ const rev   = await agent(`Review the diff adversarially …`, { label: 'review'
 **Effort reaches a subagent only through a Workflow `agent()` site or an `effort:` field in a subagent
 definition's frontmatter.** The `Agent` tool takes no effort argument: its subagent runs at the level Claude
 Code resolves for that model, and the subagent's transcript records which. Omit effort on Haiku 4.5 — the
-API rejects it. In Claude Code, Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2 default to `medium`; Sonnet 5 and Opus 5
-default to `high`. On the Claude API, Sonnet 5.5 and Fable 5.2 default to `high`.
+API rejects it. In Claude Code, Opus 5.5 and 5.6, Sonnet 5.5 and 5.6, Haiku 5.5 and Fable 5.2 default to `medium`; Sonnet 5
+and Opus 5 default to `high`. On the Claude API, Opus 5.6 and Sonnet 5.6 default to `medium`, and Sonnet 5.5
+and Fable 5.2 to `high`. The same level does not mean the same amount of reasoning on two models: re-measure
+a row when its alias moves to a new version.
 
 **Before writing any brief, read `references/brief-clauses.md`.** Its clauses — let the agent contest the
 brief with `file:line`, state a scope as a limit, allow a refusal — each catch a failure that a model

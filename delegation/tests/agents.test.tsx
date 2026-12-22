@@ -25,7 +25,7 @@ test('a child spawned by a subagent is drawn under its parent, with its cost tie
   // One model from the price table per tier, and one it does not hold, which falls back to its name.
   const runs = [
     { agentId: 'lead0001', model: 'claude-fable-5-2' },
-    { agentId: 'impl0002', model: 'claude-sonnet-5-5' },
+    { agentId: 'impl0002', model: 'claude-sonnet-5-6' },
     { agentId: 'revw0003', model: 'claude-haiku-5-5' },
     { agentId: 'scou0004', model: 'claude-opus-9-9' },
   ]
@@ -53,7 +53,7 @@ test('a child spawned by a subagent is drawn under its parent, with its cost tie
   expect(alts.length).toBe(4)
   expect(alts[0]).toMatch(/^Scout the installed API: reader, opus 9\.9 \(cost \$\$\$\)/)
   expect(alts[1]).toMatch(/^Lead track 3: lead, fable 5\.2 \(cost \$\$\$\$\)/)
-  expect(alts[2]).toMatch(/^level 1, Implement track 3: builder, sonnet 5\.5 \(cost \$\$\)/)
+  expect(alts[2]).toMatch(/^level 1, Implement track 3: builder, sonnet 5\.6 \(cost \$\$\)/)
   expect(alts[3]).toMatch(/^level 1, Review track 3: reviewer, haiku 5\.5 \(cost \$\)/)
   await desk.unmount()
 })
