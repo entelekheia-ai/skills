@@ -13,7 +13,8 @@ export type AgentRun = {
   /** The model that line asked for, compared with `model` to flag a run on another line. */
   askedModel?: string
   effort?: string
-  status: 'running' | 'done' | 'failed'
+  /** `stopped` was aborted; `failed` ended on an error or a refusal. */
+  status: 'running' | 'done' | 'stopped' | 'failed'
   startedAt: number
   endedAt?: number
   contextTokens: number

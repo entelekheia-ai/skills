@@ -8,9 +8,9 @@ spec instead of a fresh brief each time. While they work, a pane beside the chat
 spawned it, the model it runs on and what it costs.
 
 <p align="center">
-  <img src="../assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a staged session: a general-purpose lead with an implementer nested under it and an Explore nested under that, flagged in orange because its route-work line asked for Haiku and it runs on Opus; a fact sheet on Fable drawn in gold with $$$$; finished agents dimmed with a check mark.">
+  <img src="../assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a simulated session: subagents appear as they start, a lead spawns a builder that spawns a reader, the reader asked for Haiku runs on Opus and moves to Needs you, tokens and cost climb, one agent ends without an answer, and a click opens the five that finished.">
 </p>
-<p align="center"><sub>A staged session with sample data, drawn by the mod's own code. See <a href="#interface">Interface</a>.</sub></p>
+<p align="center"><sub>A simulated session with sample data, drawn from the mod's own code outside Claude Code; the app's fonts and colours differ a little. See <a href="#interface">Interface</a>.</sub></p>
 
 ## Skills
 
@@ -48,21 +48,25 @@ subagent, and the `agent-tree` command opens it again.
 | What | How it shows |
 |---|---|
 | Who works | One pixel figure per family, picked from the agent's name: a reviewer with a magnifier, a builder with a hammer, a reader with a clipboard, a runner blindfolded, a lead with a flag, a miner with a pickaxe, an author with paper and pen, a strategist with a map. An agent with a new name finds its family without an edit, and a generic one that spawns subagents of its own is drawn as a lead. |
-| Who spawned whom | A subagent spawned by another subagent sits indented under it, as a tree. A tree stays under **running** while any agent in it runs. |
-| What it costs | The finish of the figure and a badge follow the model's output price: matte and `$` for the cheapest tier, a sheen and two antenna dots for `$$$`, a gold outline with sparkles for `$$$$`. Each row adds the model that actually ran, its effort, the context in use, tokens, an estimated cost, steps and time. |
-| What it was sent to do | When the prompt opens with the line `/delegation:route-work` asks for, `[route-work] shape=<shape> model=<model> effort=<effort>`, the row shows that shape and effort. |
-| A run on the wrong model | When that line asked for one model line (`haiku`, say) and the agent runs on another (an Opus inherited from the session), the row reads **⚠ asked haiku** and the totals count the mismatches. While such an agent runs, a band above the prompt names it, with **Agents** to open the pane and **Hide** to dismiss it; it shows nothing otherwise. |
+| What comes first | An agent on the wrong model, then what runs, then what ended badly, with the reason. What ended well is one button with its count, once anything stands above it. An agent that runs alone gets a card with the context it uses as a bar, its estimated cost, tokens and steps. |
+| Who spawned whom | A subagent spawned by another subagent sits indented under it, and the two stay in one section: a tree is **now** while any agent in it runs. |
+| What it costs | The finish of the figure follows the model's output price: matte for the cheapest tier, a sheen and two antenna dots for the third, a gold outline with sparkles for the dearest. A running row adds the model that actually ran, its effort, the context in use and the time; a finished one its estimated cost. The header adds up tokens and cost. |
+| What it was sent to do | The prompt's opening line, `[route-work] shape=<shape> model=<model> effort=<effort>`, which `/delegation:route-work` asks for, gives the row its effort and the model to compare with. |
+| A run on the wrong model | When that line asked for one model line (`haiku`, say) and the agent runs on another (an Opus inherited from the session), the row reads **asked for haiku, runs on opus** and the header counts the mismatches. While such an agent runs, a band above the prompt names it, with **Open agents** and **Hide**; it shows nothing otherwise. |
 
 The pane speaks English or Brazilian Portuguese: set the plugin's `language` option to `en` (the default)
 or `pt-BR` in the config menu. The prices are list prices kept in the mod itself; a model missing from
-that table shows no cost, and its tier falls back to its name. On the desktop app and VS Code the rows
-are drawn; in the terminal the same rows are text. Animation stops when the system asks for reduced
+that table shows no cost, and its tier falls back to its name. The figures are drawn outside the terminal,
+where a status mark stands in their place. Animation stops when the system asks for reduced
 motion.
 
 ## Requirements
 
 `node` on `PATH` (the hook that enforces the read-only guard runs on it; without it, a call from a
 read-only agent is refused rather than let through unchecked).
+
+Where another plugin already holds the `agent-tree` command, this mod stands aside and draws nothing, so the
+same agents never show twice.
 
 The pane needs a Claude Code release with mods; on an older one the skills, agents and hook work as
 before, and nothing is drawn.
