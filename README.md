@@ -6,9 +6,9 @@ sessions, publishing your own skills, keeping a development machine working, shi
 a release-channel policy, or holding a repository to its own glossary.
 
 <p align="center">
-  <img src="assets/delegation-agents-pane.gif" width="522" alt="The delegation plugin's Agents pane during a staged session: subagents drawn as pixel figures, nested under the agent that spawned them, with their model, cost tier and a warning on one that runs on another model than it was asked for.">
+  <img src="assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a simulated session: subagents appear as they start, a lead spawns a builder that spawns a reader, the reader asked for Haiku runs on Opus and moves to Needs you, tokens and cost climb, one agent ends without an answer, and a click opens the five that finished.">
 </p>
-<p align="center"><sub>The <a href="delegation/README.md#interface"><code>delegation</code> pane</a>, in a staged session with sample data.</sub></p>
+<p align="center"><sub>The <a href="delegation/README.md#interface"><code>delegation</code> pane</a>, a simulated session with sample data, drawn outside Claude Code.</sub></p>
 
 | Plugin | What it gives you |
 |---|---|

@@ -28,12 +28,18 @@ what a piece of work taught to the surface built for that kind of fact.
 While a `run-plan` run is in progress, a mod draws it in the Claude Code interface. It only reads the run's
 state file and never writes it.
 
+<p align="center">
+  <img src="../assets/method-plan-run-pane.gif" width="522" alt="The Plan run pane during a simulated run of four tracks: the bar advances as tracks finish, one track parks on a question shown in full, it resumes once the question is answered, and a click opens the finished tracks.">
+</p>
+<p align="center"><sub>A simulated session with sample data, drawn from the mod's own code outside Claude Code; the app's fonts and colours differ a little.</sub></p>
+
 | Where | What it shows |
 |---|---|
-| Band above the prompt | The plan's name, a bar of finished tracks out of the total, the running (or next runnable) track and the count of open questions; a **tracks** button (hotkey `3`) opens the pane. Absent when no run is in progress. |
-| Pane, the `plan-run` command | Each track with its status, who runs it, its task file, what it waits on and its commits; open questions; whether the learnings were routed once every track is done. |
+| Band above the prompt | One row while a track can still move or something needs you: how many things need you, the track that runs (or the next one), and the finished tracks out of the total; **Open plan run** opens the pane. Absent when no run is in progress, and once what is left is done or halted. |
+| Pane, the `plan-run` command | What needs you first — each open question in full, then parked tracks; the track that runs; what waits, and for what; finished tracks behind a button with their count. Once every track is done, whether the learnings were routed. |
 
-The state is read again right after any `state.sh` call and every 15 seconds. Drawing needs a Claude Code
+The state is read at session start, when the pane opens and right after any `state.sh` call.
+Where another plugin already holds the `plan-run` command, this mod stands aside and draws nothing. Drawing needs a Claude Code
 release with mods; on an older one the skills and hooks above work as before.
 
 ## Requirements
