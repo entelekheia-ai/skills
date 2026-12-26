@@ -140,8 +140,8 @@ function runPane(site: Site, r: Run, isShown: boolean, flip: () => Promise<unkno
       </Box>
       {needCount(r, v) > 0 &&
         section(site, `${L.needsYou} · ${needCount(r, v)}`, [
-          ...v.needs.map(t => row(site, { id: t.name, status: t.status, title: t.title, sub: joined(t.id, L.parked) })),
           ...r.questions.map((q, i) => row(site, { id: `question-${i}`, status: 'needs', title: q.text, isLong: true, sub: joined(q.track, L.answer) })),
+          ...v.needs.map(t => row(site, { id: t.name, status: t.status, title: t.title, sub: joined(t.id, L.parked) })),
         ], 'warning')}
       {v.now.length > 0 &&
         section(site, `${L.now} · ${v.now.length}`, v.now.map(t =>

@@ -35,8 +35,8 @@ state file and never writes it.
 
 | Where | What it shows |
 |---|---|
-| Band above the prompt | One row while a track can still move or something needs you: how many things need you, the track that runs (or the next one), and the finished tracks out of the total; **Open plan run** opens the pane. Absent when no run is in progress, and once what is left is done or halted. |
-| Pane, the `plan-run` command | What needs you first — each open question in full, then parked tracks; the track that runs; what waits, and for what; finished tracks behind a button with their count. Once every track is done, whether the learnings were routed. |
+| Band above the prompt | One row while a track can still move or something needs you: how many things need you, the track that runs (or else the parked one, or the next), and the finished tracks out of the total; **Open plan run** opens the pane. Absent when no run is in progress, and once what is left is done or halted. |
+| Pane, the `plan-run` command | What needs you first — each open question, wrapped and cut at 300 characters, then parked tracks; the track that runs; what waits, and for what; finished tracks behind a button with their count. Once every track is done, a row stays until the learnings are routed. You answer a question in the session, not in the pane. |
 
 The state is read at session start, when the pane opens and right after any `state.sh` call.
 Where another plugin already holds the `plan-run` command, this mod stands aside and draws nothing. Drawing needs a Claude Code
