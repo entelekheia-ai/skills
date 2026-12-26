@@ -1,5 +1,16 @@
 # delegation
 
+## 0.5.0
+
+### Minor Changes
+
+- 6d565c4: The Agents pane and the Plan run pane are redrawn in one order — what needs you, what runs, what waits, what ended — in the theme's colours, with a form of their own when minimized. A failed or stopped agent stays in view and says so; an open question of a plan run is shown in full; a halted track reads as paused, not failed. The Plan run band leaves once nothing can move, takes no digit key, and no longer polls. Where another plugin already holds the pane's command, the mod stands aside instead of failing to start.
+
+### Patch Changes
+
+- f75039d: Finished agents keep their figures in the Agents pane, faded and still, in a list that starts open and folds away.
+- 7e693fd: The Plan run pane lists the open questions before the parked tracks, and the README says what the pane cuts and where a question is answered. The `delegation` README describes the list of finished agents as it is drawn now.
+
 ## 0.4.1
 
 ### Patch Changes
