@@ -6,7 +6,7 @@ sessions, publishing your own skills, keeping a development machine working, shi
 a release-channel policy, or holding a repository to its own glossary.
 
 <p align="center">
-  <img src="assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a simulated session: subagents appear as they start, a lead spawns a builder that spawns a reader, the reader asked for Haiku runs on Opus and moves to Needs you, tokens and cost climb, one agent ends without an answer, and a click opens the five that finished.">
+  <img src="assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a simulated session: subagents appear as they start, a lead spawns a builder that spawns a reader, the reader asked for Haiku runs on Opus and moves to Needs you, tokens and cost climb, one agent ends without an answer, and the five that finished keep their figures, faded, in a list that folds.">
 </p>
 <p align="center"><sub>The <a href="delegation/README.md#interface"><code>delegation</code> pane</a>, a simulated session with sample data, drawn outside Claude Code.</sub></p>
 

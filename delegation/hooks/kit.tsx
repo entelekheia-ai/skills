@@ -76,7 +76,7 @@ export function row(site: Site, r: Row) {
   const small = site.isApp ? ({ size: 'footnote' } as const) : {}
   const drawn = r.picture && site.isApp ? picture(site, r.picture) : undefined
   return (
-    <Box key={r.id} flexDirection="row" alignItems={r.sub && site.isApp ? 'center' : 'flex-start'} columnGap={1} marginLeft={depth * 2}>
+    <Box key={r.id} flexDirection="row" alignItems={(r.sub || r.picture) && site.isApp ? 'center' : 'flex-start'} columnGap={1} marginLeft={depth * 2}>
       {depth > 0 && !site.isApp && <Text dimColor>└</Text>}
       <Box flexShrink={0}>{drawn ?? <Text color={color}>{glyph}</Text>}</Box>
       <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>

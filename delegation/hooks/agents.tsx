@@ -13,7 +13,7 @@ const PANE = 'delegation-agents'
 
 const agents = atom({ plugin: 'delegation', key: 'agents' } as const, [] as AgentRun[], { shape: 'agents-1' })
 const now = atom({ plugin: 'delegation', key: 'now' } as const, 0, { shape: 'now-1' })
-const isDoneOpen = atom({ plugin: 'delegation', key: 'isDoneOpen' } as const, false, { shape: 'done-2' })
+const isDoneOpen = atom({ plugin: 'delegation', key: 'isDoneOpen' } as const, true, { shape: 'done-3' })
 // Agents whose mismatch band the person hid; a new mismatch shows the band again.
 const hidden = atom({ plugin: 'delegation', key: 'hidden' } as const, [] as string[], { shape: 'hidden-1' })
 
@@ -67,7 +67,7 @@ function agentRow(site: Site, a: AgentRun, at: number, depth = 0) {
     right: isRunning || !a.costUsd ? elapsed(a, at) : `≈${fmtCost(a.costUsd)}`,
     ...second(a),
     subRight: isRunning && pct !== undefined ? L.agents.context(pct) : undefined,
-    picture: isRunning || endedBadly(a) ? figureOf(a) : undefined,
+    picture: figureOf(a),
     depth,
   })
 }
@@ -116,16 +116,13 @@ function agentsPane(site: Site, list: AgentRun[], at: number, isOpen: boolean, f
   const cost = list.reduce((n, a) => n + (a.costUsd || 0), 0)
   const other = list.filter(a => mismatchOf(a)).length
   const goodCount = good.flat().length
-  // With nothing above it the list of successes is the pane.
-  const isAll = live.length === 0 && bad.length === 0
   return (
     <Box flexDirection="column" rowGap={1}>
       {note(site, joined(L.agents.count(list.length), `${fmtTokens(list.reduce((n, a) => n + a.tokens, 0))} tokens`, cost > 0 && `≈${fmtCost(cost)}`, other > 0 && L.agents.otherModel(other)))}
       {needs.length > 0 && section(site, `${L.needsYou} · ${count(needs, a => isRunning(a) && !!mismatchOf(a))}`, rows(needs), 'warning')}
       {running.length > 0 && section(site, `${L.now} · ${count(running, isRunning)}`, rows(running))}
       {bad.length > 0 && section(site, L.ended, rows(bad))}
-      {good.length > 0 && isAll && section(site, L.ended, rows(good))}
-      {good.length > 0 && !isAll && (
+      {good.length > 0 && (
         <Box flexDirection="column" rowGap={site.isApp ? 0.5 : 0}>
           {toggle(site, 'done', L.agents.finished(goodCount), isOpen, flip)}
           {isOpen && rows(good)}
