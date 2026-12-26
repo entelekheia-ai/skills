@@ -62,7 +62,7 @@ test('an agent on another model than asked needs the person: first in the pane, 
   await band.unmount()
 })
 
-test('only what ended well is collapsed, and what ended badly stays in view and says how', async ($, on) => {
+test('what ended well folds away, and what ended badly stays in view and says how', async ($, on) => {
   engine(on)
   await begin($)
   for (const description of ['Good one', 'Broken one', 'Aborted one', 'Live one']) await spawn($, { description, subagentType: 'Explore' })
@@ -73,27 +73,32 @@ test('only what ended well is collapsed, and what ended badly stays in view and 
 
   const ui = await mount($, 'agents')
   let all = await words(ui)
-  expect(all).not.toContain('Good one')
-  expect(all).toContain('Broken one')
+  expect(all).toContain('Good one')
+  expect(all).toContain('Hide 1 finished agent')
   expect(all.some(t => t.startsWith('ended without an answer'))).toBe(true)
   expect(all.some(t => t.startsWith('was stopped'))).toBe(true)
   expect(await colorOf(ui, '✕')).toBe('error')
   expect(await colorOf(ui, '■')).toBe('warning')
   await ui.press({ key: 'done' })
   all = await words(ui)
-  expect(all).toContain('Good one')
-  expect(all).toContain('Hide 1 finished agent')
+  expect(all).not.toContain('Good one')
+  expect(all).toContain('Broken one')
+  expect(all).toContain('Show 1 finished agent')
   await ui.unmount()
 })
 
-test('a session whose agents all ended well shows them, not a button', async ($, on) => {
+test('agents that ended well keep their figures, and the list folds with none running', async ($, on) => {
   engine(on)
   await begin($)
   await spawn($, { description: 'Good one', subagentType: 'Explore' })
   await $.turn.complete({ agentId: 'agent0', reason: 'answer', text: '' } as never)
-  const ui = await mount($, 'agents')
+  const ui = await mount($, 'agents', 'desktop')
+  const count = async () => (await ui.findAll({ type: 'Svg' })).length
   expect(await words(ui)).toContain('Good one')
-  expect((await ui.findAll({ type: 'Button' })).length).toBe(0)
+  expect(await count()).toBe(1)
+  await ui.press({ key: 'done' })
+  expect(await words(ui)).not.toContain('Good one')
+  expect(await count()).toBe(0)
   await ui.unmount()
 })
 

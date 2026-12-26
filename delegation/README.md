@@ -8,7 +8,7 @@ spec instead of a fresh brief each time. While they work, a pane beside the chat
 spawned it, the model it runs on and what it costs.
 
 <p align="center">
-  <img src="../assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a simulated session: subagents appear as they start, a lead spawns a builder that spawns a reader, the reader asked for Haiku runs on Opus and moves to Needs you, tokens and cost climb, one agent ends without an answer, and a click opens the five that finished.">
+  <img src="../assets/delegation-agents-pane.gif" width="522" alt="The Agents pane during a simulated session: subagents appear as they start, a lead spawns a builder that spawns a reader, the reader asked for Haiku runs on Opus and moves to Needs you, tokens and cost climb, one agent ends without an answer, and the five that finished keep their figures, faded, in a list that folds.">
 </p>
 <p align="center"><sub>A simulated session with sample data, drawn from the mod's own code outside Claude Code; the app's fonts and colours differ a little. See <a href="#interface">Interface</a>.</sub></p>
 
